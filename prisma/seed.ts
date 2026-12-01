@@ -633,6 +633,176 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
     why: "Analista tático que explica lances e esquemas de futebol de forma simples nas redes.",
     networks: [{ platform: "Instagram", followers: 20_000 }],
   },
+  // Segunda leva, pesquisada com o ChatGPT e verificada manualmente (nomes/números checados por busca antes de entrar aqui)
+  {
+    nicheIndex: 2,
+    subNicheIndex: 0, // BBB
+    name: "Gil do Vigor",
+    handle: "gildovigor",
+    why: "Economista e ex-participante do BBB, um dos nomes mais seguidos saídos do programa.",
+    networks: [{ platform: "Instagram", followers: 15_200_000 }],
+  },
+  {
+    nicheIndex: 2,
+    subNicheIndex: 3, // Pós-reality
+    name: "Matteus Amaral",
+    handle: "bahmatteus",
+    city: "Alegrete/RS",
+    why: "Venceu o BBB 24 e seguiu criando conteúdo após o programa.",
+    networks: [{ platform: "Instagram", followers: 4_000_000 }],
+  },
+  {
+    nicheIndex: 6,
+    subNicheIndex: 1, // Sertanejo
+    name: "Ana Castela",
+    handle: "anacastelacantora",
+    why: "Cantora sertaneja conhecida como 'Boiadeira', uma das maiores do gênero atualmente.",
+    networks: [{ platform: "Instagram", followers: 25_000_000 }],
+  },
+  {
+    nicheIndex: 6,
+    subNicheIndex: 1, // Sertanejo
+    name: "Gustavo Mioto",
+    handle: "gustavomioto",
+    why: "Cantor sertanejo com vários hits e uma base grande de fãs nas redes.",
+    networks: [{ platform: "Instagram", followers: 9_000_000 }],
+  },
+  {
+    nicheIndex: 1,
+    subNicheIndex: 2, // Rap & Trap
+    name: "Orochi",
+    handle: "orochi",
+    city: "Rio de Janeiro/RJ",
+    why: "Rapper brasileiro com forte presença no trap e no rap nacional.",
+    networks: [{ platform: "Instagram", followers: 9_000_000 }],
+  },
+  {
+    nicheIndex: 1,
+    subNicheIndex: 0, // Funk
+    name: "MC Ryan SP",
+    handle: "imcryansp",
+    city: "São Paulo/SP",
+    why: "Um dos maiores nomes do funk paulista atual, com vários hits.",
+    networks: [{ platform: "Instagram", followers: 15_400_000 }],
+  },
+  {
+    nicheIndex: 1,
+    subNicheIndex: 1, // Pagode
+    name: "Dilsinho",
+    handle: "dilsinho",
+    city: "Rio de Janeiro/RJ",
+    why: "Cantor de pagode romântico com vários hits nas rádios.",
+    networks: [{ platform: "Instagram", followers: 8_000_000 }],
+  },
+  {
+    nicheIndex: 7,
+    subNicheIndex: 1, // Moda
+    name: "Camila Coelho",
+    handle: "camilacoelho",
+    why: "Influenciadora brasileira de moda e beleza com projeção internacional.",
+    networks: [{ platform: "Instagram", followers: 10_400_000 }],
+  },
+  {
+    nicheIndex: 7,
+    subNicheIndex: 0, // Maquiagem
+    name: "Mari Maria",
+    handle: "marimaria",
+    why: "Uma das maiores influenciadoras de maquiagem do Brasil, com marca própria.",
+    networks: [{ platform: "Instagram", followers: 20_800_000 }],
+  },
+  {
+    nicheIndex: 7,
+    subNicheIndex: 0, // Maquiagem
+    name: "Bruna Tavares",
+    handle: "brunatavares",
+    city: "São Paulo/SP",
+    why: "Maquiadora e empresária, dona de marca própria de maquiagem.",
+    networks: [{ platform: "Instagram", followers: 3_800_000 }],
+  },
+  {
+    nicheIndex: 8,
+    subNicheIndex: 2, // Confeitaria
+    name: "Isamara Amâncio",
+    handle: "isamaraamancio",
+    why: "Professora de confeitaria com décadas de experiência, ensina receitas caseiras.",
+    networks: [{ platform: "Instagram", followers: 1_000_000 }],
+  },
+  {
+    nicheIndex: 0,
+    subNicheIndex: 0, // Esquetes
+    name: "Dani Calabresa",
+    handle: "danicalabresa",
+    why: "Humorista conhecida por personagens e esquetes na TV e nas redes.",
+    networks: [{ platform: "Instagram", followers: 5_400_000 }],
+  },
+  {
+    nicheIndex: 0,
+    subNicheIndex: 1, // Stand-up
+    name: "Afonso Padilha",
+    handle: "oafonsopadilha",
+    why: "Comediante de stand-up com shows e cortes que viralizam nas redes.",
+    networks: [{ platform: "Instagram", followers: 4_000_000 }],
+  },
+  {
+    nicheIndex: 9,
+    subNicheIndex: 1, // Torcedores
+    name: "Fred Bruno",
+    handle: "fred",
+    why: "Ex-jogador de futsal que virou apresentador e criador de conteúdo sobre esportes.",
+    networks: [{ platform: "Instagram", followers: 11_000_000 }],
+  },
+  {
+    nicheIndex: 0,
+    subNicheIndex: 2, // Memes
+    name: "Bode Gaiato",
+    handle: "bodegaiato",
+    city: "Caruaru/PE",
+    why: "Página de humor com um bode como personagem, referência no humor nordestino.",
+    networks: [{ platform: "Instagram", followers: 5_000_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 1, // Minecraft
+    name: "AuthenticGames",
+    handle: "authenticgames",
+    why: "Um dos maiores canais de Minecraft do Brasil, com séries e roteiros sem palavrão.",
+    networks: [{ platform: "YouTube", followers: 20_100_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 1, // Minecraft
+    name: "Jazzghost",
+    handle: "julianoab",
+    why: "Criador de conteúdo conhecido por gameplay e reações em vídeos de Minecraft.",
+    networks: [{ platform: "Instagram", followers: 825_000 }],
+  },
+  {
+    nicheIndex: 5,
+    subNicheIndex: 2, // Empreender
+    name: "Flávio Augusto",
+    handle: "geracaodevalor",
+    why: "Empresário fundador da Wise Up, fala sobre negócios e empreendedorismo na página 'Geração de Valor'.",
+    networks: [{ platform: "Instagram", followers: 4_500_000 }],
+  },
+  {
+    nicheIndex: 1,
+    subNicheIndex: 3, // Covers
+    name: "Gabi Luthai",
+    handle: "gabiluthai",
+    why: "Uma das cantoras de covers mais conhecidas do YouTube brasileiro.",
+    networks: [{ platform: "YouTube", followers: 3_000_000 }],
+  },
+  {
+    nicheIndex: 3,
+    subNicheIndex: 3, // Treino em casa
+    name: "Carol Borba",
+    handle: "carolborba",
+    why: "Personal trainer que ensina treinos práticos para fazer em casa.",
+    networks: [
+      { platform: "Instagram", followers: 2_400_000 },
+      { platform: "YouTube", followers: 5_930_000 },
+    ],
+  },
 ];
 
 function tierFor(totalReach: number): string {
