@@ -1,0 +1,64 @@
+# Bolha BR
+
+Site para descobrir influencers brasileiros e ver o que está acontecendo em cada "bolha" (nicho). A navegação é um mapa de bolhas no estilo da grade de apps do Apple Watch, com zoom em camadas.
+
+O protótipo funcional está em `prototype/index.html` (um único arquivo HTML com canvas e JS puro). Ele é a referência de comportamento e visual: ao portar para Next.js, mantenha a mesma experiência.
+
+## Navegação (já decidida e aprovada)
+
+- Camadas: **Nichos** (10) → **Sub-nichos** (4 por nicho) → **Influencers** (infinitos, em espiral hexagonal, os maiores no centro e diminuindo para fora) → **Ficha** (zoom máximo).
+- Entra-se numa camada com zoom ou toque; sai-se com zoom para fora, botão ← , Esc ou o caminho no topo (Bolha BR › Humor › Esquetes).
+- **Olho de peixe só nas bordas da tela**: o miolo é plano e preenche a tela inteira; as bolhas encolhem e somem apenas numa faixa estreita nas bordas. Nada de lente redonda/bola (o usuário rejeitou).
+- Inércia ao arrastar e encaixe de uma bolha no centro ao soltar.
+- **Animação de entrada**: ao abrir a página, as bolhas sobem de baixo, em cascata (fileira de baixo primeiro), com um leve quique.
+- Na ficha, a área da lente encolhe para o cartão (direita) e o painel (esquerda) não cobrirem bolhas.
+
+## Funcionalidades do protótipo
+
+- Painel com abas: **Rolando** (notícias por bolha), **Para você** (resumo do dia, Bolha da semana, Passaporte), **Em alta** (top 10 da semana, "Descobri antes"), **Palpites** (enquetes + ranking).
+- Bolhas com novidade pulsam e mostram um selo com a contagem do que é novo **desde a última visita**.
+- Seguir nicho, sub-nicho ou influencer; o que é seguido vai para o centro do mapa e alimenta o sino de **Avisos**.
+- Compartilhar notícia ou ficha como card de story.
+- Ficha: @, cidade, "por que ficou famoso", alcance por rede, engajamento, "Nas notícias", vizinhos na bolha.
+- Estado salvo em localStorage (sem login).
+
+Todos os dados do protótipo são fictícios (nomes gerados). Nunca atribuir notícias inventadas a veículos reais.
+
+## Preferências de design do usuário
+
+- Fundo preto de relógio, uma cor viva por nicho, fonte Sora.
+- **Não usar borda lateral colorida (border-left de destaque) em cards**: o usuário acha com cara de "gerado por IA".
+- Sem fotos de pessoas reais por enquanto (no site real, só imagens com licença livre, ex. Wikimedia Commons, com crédito ao autor).
+- O usuário prefere conversar em português e costuma pedir "me diga o que entendeu" antes de mudanças grandes.
+
+## Plano técnico
+
+- **Stack**: Next.js (App Router) + TypeScript, deploy na Vercel conectada ao GitHub (push = deploy).
+- **Etapa 1**: portar o protótipo para Next.js com os dados de exemplo. Sem variáveis de ambiente.
+- **Etapa 2, dados reais**: banco Postgres (Supabase ou Neon), coletores periódicos de fontes e IA (Claude API) para agrupar e resumir notícias por bolha. Regra: só publicar notícia confirmada por pelo menos 2 fontes.
+  - Fontes: RSS de sites de nicho e do Google Notícias (grátis), YouTube Data API (vídeos novos dos canais), Twitch Helix API (lives e espectadores, grátis), TikTok Creative Center (sem API oficial, só via raspagem de terceiros), X API (pago por uso, depois).
+  - Agendamento: no plano Hobby da Vercel, cron roda no máximo 1x por dia. Para coleta de hora em hora, usar Vercel Pro ou um agendador externo (ex. GitHub Actions chamando uma rota protegida por `CRON_SECRET`).
+- **Etapa 3, contas e avisos**: login com Google (sem exigir conta logo de cara; ao entrar, migrar o que estava no localStorage), notificações (push, e-mail ou WhatsApp).
+
+## Variáveis de ambiente (a partir da etapa 2)
+
+Ficam em `.env.local` (nunca commitar) e em Vercel → Settings → Environment Variables.
+
+```
+DATABASE_URL=
+ANTHROPIC_API_KEY=
+YOUTUBE_API_KEY=
+TWITCH_CLIENT_ID=
+TWITCH_CLIENT_SECRET=
+CRON_SECRET=
+# etapa 3
+AUTH_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# depois
+X_BEARER_TOKEN=
+```
+
+## Próxima tarefa
+
+Criar o projeto Next.js, colocar o protótipo em `prototype/index.html`, portar o mapa de bolhas para um componente React (canvas) mantendo todo o comportamento acima, subir no GitHub do usuário e fazer o primeiro deploy na Vercel.
