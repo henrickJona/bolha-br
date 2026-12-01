@@ -39,9 +39,17 @@ Todos os dados do protótipo são fictícios (nomes gerados). Nunca atribuir not
 
 - **Stack**: Next.js (App Router) + TypeScript, deploy na Vercel conectada ao GitHub (push = deploy).
 - **Etapa 1**: portar o protótipo para Next.js com os dados de exemplo. Sem variáveis de ambiente.
-- **Etapa 2, dados reais**: banco Postgres (Supabase ou Neon), coletores periódicos de fontes e IA (Claude API) para agrupar e resumir notícias por bolha. Regra: só publicar notícia confirmada por pelo menos 2 fontes.
-  - Fontes: RSS de sites de nicho e do Google Notícias (grátis), YouTube Data API (vídeos novos dos canais), Twitch Helix API (lives e espectadores, grátis), TikTok Creative Center (sem API oficial, só via raspagem de terceiros), X API (pago por uso, depois).
+- **Etapa 2, dados reais**: banco Postgres (Supabase ou Neon, já em uso), coletores periódicos de fontes e IA (Claude API) para agrupar e resumir notícias por bolha. Regra: só publicar notícia confirmada por pelo menos 2 fontes.
+  - **Objetivo do coletor de notícias (ainda não construído)**: não é só mostrar o canal/perfil da pessoa — é fazer quem tá de fora entender a situação atual entre as bolhas (ex: "Toguro e o dono da Cimed na novela do contrato de suplementação"). Abordagem combinada, decidida em conversa:
+    1. Pra cada influencer real cadastrado, buscar periodicamente `news.google.com/rss/search?q="Nome"&hl=pt-BR&gl=BR` (Google Notícias, grátis, sem precisar de API key).
+    2. Usar a Claude API pra: (a) juntar títulos que são a mesma história vinda de fontes diferentes (regra das 2+ fontes), (b) resumir em uma frase curta tipo as do protótipo, (c) marcar quais pessoas/bolhas a notícia envolve.
+    3. Salvar como `NewsItem` real (schema já suporta, tabelas `news_items` + `news_influencers`), substituindo a notícia fictícia daquela bolha.
+    4. Rodar num cron (Vercel Schedules).
+  - Esse coletor de notícias foi **adiado de propósito** (ver "Próxima tarefa") — o usuário já topou a abordagem, só falta construir.
+  - Outras fontes pra expandir o catálogo de influencers (ainda fictício manualmente pesquisado, ver abaixo): YouTube Data API (canais e inscritos reais, sem risco de alucinação — provavelmente o próximo coletor a construir, já que pesquisa manual não escala), Twitch Helix API (lives e espectadores, grátis), TikTok Creative Center (sem API oficial, só via raspagem de terceiros), X API (pago por uso, depois).
   - Agendamento: no plano Hobby da Vercel, cron roda no máximo 1x por dia. Para coleta de hora em hora, usar Vercel Pro ou um agendador externo (ex. GitHub Actions chamando uma rota protegida por `CRON_SECRET`).
+  - **Catálogo de influencers reais**: hoje (ver `prisma/seed.ts`) são ~101 pessoas pesquisadas e verificadas manualmente (uma por uma, via busca, cruzando @ e número de seguidores antes de entrar — pesquisa do ChatGPT sem busca ativa errou bastante handle/número, então nunca confiar sem checar). Pesquisa manual não escala pra centenas/milhares — a forma real de crescer isso é via coletor automático (YouTube Data API é o mais direto: busca por canal/categoria já devolve inscritos reais, sem alucinação).
+  - **Critério pra incluir alguém com processo/investigação em aberto**: só excluir se envolver vítima direta (abuso, violência, menor de idade). Investigação por crime financeiro/administrativo (lavagem de dinheiro, apostas) não é motivo pra excluir — não diminui o alcance real da pessoa nem a relevância pro app.
 - **Etapa 3, contas e avisos**: login com Google (sem exigir conta logo de cara; ao entrar, migrar o que estava no localStorage), notificações (push, e-mail ou WhatsApp).
 
 ## Variáveis de ambiente (a partir da etapa 2)

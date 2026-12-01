@@ -38,6 +38,7 @@ model Influencer {
   subNicheId String
   name       String
   handle     String              @unique
+  youtubeChannelId String?       @unique
   city       String?
   why        String?
   tier       String

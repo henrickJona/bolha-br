@@ -10,11 +10,13 @@
     "postinstall": "dotenv -c -- prisma generate",
     "db:push": "dotenv -c -- prisma db push",
     "db:seed": "dotenv -c -- prisma db seed",
-    "db:studio": "dotenv -c -- prisma studio"
+    "db:studio": "dotenv -c -- prisma studio",
+    "collect:youtube": "dotenv -c -- tsx scripts/collect-youtube.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@vercel/analytics": "^2.0.1",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
