@@ -175,7 +175,7 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
   },
   {
     nicheIndex: 3,
-    subNicheIndex: 1, // Corrida (aproximado: é referência fitness geral)
+    subNicheIndex: 0, // Musculação
     name: "Paulo Muzzy",
     handle: "paulomuzzy",
     why: "Um dos maiores nomes do fitness masculino no Brasil, com conteúdo de treino e nutrição.",
