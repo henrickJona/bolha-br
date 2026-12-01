@@ -1,18 +1,22 @@
 /* Imperative logic for the bubble map: scene, camera, canvas, panels and events.
    Ported 1:1 from the prototype in prototype/index.html, wrapped in a mount
    function that returns a cleanup (for React's useEffect). */
-import { NI, NEWS, TYC, PC, D, RY, H, fmt, esc, ago, wpos, spiral, indexOf, inf, infsCount, type Influencer, type NewsItem } from './data';
+import { NI, NEWS as ALL_NEWS, TYC, PC, D, RY, H, fmt, esc, ago, wpos, spiral, indexOf, inf, infsCount, setRealInfluencers, reachScale, type Influencer, type NewsItem, type RealInfluencerInput } from './data';
 import { ST, PREV, NOW, pub, isF, pk, keyLabel, followsNews, save } from './state';
 
 type Scene = { t: 'root' } | { t: 'niche'; ni: number } | { t: 'sub'; ni: number; si: number };
 interface MapItem { i: number; x: number; y: number; label: string; sub: string; c: string; tint: number }
 interface Anim { s: { x: number; y: number; z: number }; x: number; y: number; z: number; t0: number; dur: number; done: (() => void) | null; fa: number | null; fb: number | null }
 interface RisingItem { c: Influencer; g: number; mv?: number | 'nw' }
-interface Bet { id: string; ni: number; si: number; q: () => string; o: () => string[]; base: number[]; n: number; end: string }
+interface Bet { id: string; ni: number; si: number; who: number[]; q: () => string; o: () => string[]; base: number[]; n: number; end: string }
 interface AlertItem { t: number; k?: number; txt: string; m: number; bet?: 1 }
 
-export function mountBolha(): () => void {
+export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => void {
   let stopped = false;
+  setRealInfluencers(realInfluencers);
+  /* Sample news/stats are fictional; never let them attribute invented facts
+     (headlines, growth %) to a real influencer. */
+  const NEWS = ALL_NEWS.filter((n) => !n.who.some((i) => inf(n.ni, n.si, i).isReal));
 
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   const ctx = cv.getContext('2d') as CanvasRenderingContext2D;
@@ -269,9 +273,10 @@ export function mountBolha(): () => void {
           const [wx, wy] = wpos(q, r);
           const [sx, sy, sz, t] = fish(...toS(wx, wy));
           if (t > tmax) continue;
-          const rad = z * 0.47 * sz;
+          const c = subInf(q, r);
+          const rad = z * 0.47 * sz * reachScale(c.total);
           if (rad < 0.6 || sx < -rad || sy < -rad || sx > W + rad || sy > Hh + rad) continue;
-          const c = subInf(q, r), fade = Math.min(1, Math.max(0, (sz - 0.04) / 0.22)) * SA;
+          const fade = Math.min(1, Math.max(0, (sz - 0.04) / 0.22)) * SA;
           bubble(sx, sy, rad, c.N.c, fade, 0);
           if (c === fc) {
             ctx.lineWidth = 4;
@@ -338,7 +343,7 @@ export function mountBolha(): () => void {
     <div class="big"><div><small>Alcance total</small><b>${fmt(c.total)}</b></div><div><small>Engajamento</small><b>${c.eng}%</b></div></div>
     ${c.nets.map((n) => `<div class="net"><span>${n.p}</span><div class="bar"><i style="width:${((n.v / mx) * 100).toFixed(1)}%;background:${PC[n.p]}"></i></div><b>${fmt(n.v)}</b></div>`).join('')}
     <div class="sim"><small>Vizinhos na bolha</small>${nb.map((n) => `<button data-q="${n.q}" data-r="${n.r}"><i style="background:${n.N.c}">${esc(n.ini)}</i>${esc(n.name)} · ${fmt(n.total)}</button>`).join('')}</div>
-    <p class="note">Dados fictícios, gerados para o protótipo.</p>`;
+    <p class="note">${c.isReal ? 'Pessoa real · dados de alcance pesquisados manualmente, ainda sem coleta automática.' : 'Dados fictícios, gerados para o protótipo.'}</p>`;
     cardEl.classList.add('on');
   }
   function onCardClick(e: MouseEvent) {
@@ -465,10 +470,16 @@ export function mountBolha(): () => void {
     const all: RisingItem[] = [], small: RisingItem[] = [];
     NI.forEach((N, ni) =>
       N.s.forEach((S, si) => {
-        for (let i = 1; i < 25; i++) all.push({ c: inf(ni, si, i), g: Math.round(6 + H(ni * 31 + si, i, 77) ** 2 * 140) });
+        for (let i = 1; i < 25; i++) {
+          const c = inf(ni, si, i);
+          if (c.isReal) continue; // fictional growth % must never land on a real person
+          all.push({ c, g: Math.round(6 + H(ni * 31 + si, i, 77) ** 2 * 140) });
+        }
         for (let k = 0; k < 3; k++) {
           const i = 90 + Math.floor(H(ni, si, k + 300) * 160);
-          small.push({ c: inf(ni, si, i), g: Math.round(40 + H(ni * 31 + si, i, 78) * 180) });
+          const c = inf(ni, si, i);
+          if (c.isReal) continue;
+          small.push({ c, g: Math.round(40 + H(ni * 31 + si, i, 78) * 180) });
         }
       })
     );
@@ -491,11 +502,12 @@ export function mountBolha(): () => void {
   <div class="sec"><h4>Descobri antes</h4><p>Perfis pequenos crescendo rápido. Quem chega cedo vê primeiro.</p>${r.small.map((x, k) => row(x, k, 'nw')).join('')}</div><p class="fnote">Ranking de exemplo. Atualiza toda segunda.</p>`,
     ];
   }
-  const BETS: Bet[] = [
-    { id: 'b1', ni: 2, si: 0, q: () => 'Quem sai do paredão hoje?', o: () => [inf(2, 0, 0).name, inf(2, 0, 1).name], base: [54, 46], n: 18400, end: 'fecha em 3 h' },
-    { id: 'b2', ni: 4, si: 3, q: () => 'O time brasileiro chega à final do Major de CS?', o: () => ['Sim', 'Não'], base: [61, 39], n: 9300, end: 'fecha amanhã' },
-    { id: 'b3', ni: 1, si: 0, q: () => `A música de ${inf(1, 0, 0).name} chega ao top 1 nesta semana?`, o: () => ['Sim', 'Não'], base: [38, 62], n: 5100, end: 'fecha domingo' },
-  ];
+  /* Fictional polls; filtered below so a made-up scenario never lands on a real person. */
+  const BETS: Bet[] = ([
+    { id: 'b1', ni: 2, si: 0, who: [0, 1], q: () => 'Quem sai do paredão hoje?', o: () => [inf(2, 0, 0).name, inf(2, 0, 1).name], base: [54, 46], n: 18400, end: 'fecha em 3 h' },
+    { id: 'b2', ni: 4, si: 3, who: [], q: () => 'O time brasileiro chega à final do Major de CS?', o: () => ['Sim', 'Não'], base: [61, 39], n: 9300, end: 'fecha amanhã' },
+    { id: 'b3', ni: 1, si: 0, who: [0], q: () => `A música de ${inf(1, 0, 0).name} chega ao top 1 nesta semana?`, o: () => ['Sim', 'Não'], base: [38, 62], n: 5100, end: 'fecha domingo' },
+  ] as Bet[]).filter((b) => !b.who.some((i) => inf(b.ni, b.si, i).isReal));
   function tabBet(): [string, string] {
     const pts = Object.keys(ST.palp).length * 10;
     const lb = ([['Malu P.', 340], ['Caio R.', 290], ['Thay S.', 250], ['Igor L.', 180], ['Bia N.', 120], ['Você', pts]] as [string, number][]).sort((a, b) => b[1] - a[1]);

@@ -36,6 +36,7 @@ export interface Influencer {
   handle: string;
   city: string;
   why: string;
+  isReal: boolean;
   nets: { p: string; v: number }[];
   total: number;
   tier: string;
@@ -142,6 +143,21 @@ export const H = (a: number, b: number, c: number) => {
 };
 export const pick = <T,>(a: T[], v: number): T => a[Math.floor(v * a.length)];
 export const fmt = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' mi' : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n));
+
+/* Extra size multiplier for a bubble based on its real reach (followers/
+   subscribers), on top of the position-based lens sizing. Log scale so a
+   mega account (tens of millions) reads as clearly bigger than a micro one
+   (thousands) without any single bubble dwarfing its neighbors.
+   REACH_SCALE_MIN/MAX/LOG_FLOOR/LOG_CEIL are the tunable parameters. */
+const REACH_SCALE_MIN = 0.65;
+const REACH_SCALE_MAX = 1.55;
+const REACH_LOG_FLOOR = 3; // log10(1_000) — at or below this reach, use the minimum size
+const REACH_LOG_CEIL = 7.8; // log10(~63_000_000) — at or above this reach, use the maximum size
+export const reachScale = (total: number) => {
+  const lg = Math.log10(Math.max(1, total));
+  const t = Math.min(1, Math.max(0, (lg - REACH_LOG_FLOOR) / (REACH_LOG_CEIL - REACH_LOG_FLOOR)));
+  return REACH_SCALE_MIN + t * (REACH_SCALE_MAX - REACH_SCALE_MIN);
+};
 const ESC_MAP: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
 const strip = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -178,6 +194,49 @@ export function indexOf(q: number, r: number): number {
 }
 export const wpos = (q: number, r: number): [number, number] => [q + r / 2, r * RY];
 
+/* Real influencers (from the database) override the procedurally generated
+   ones at low indices (the biggest/center positions) within their sub-niche;
+   indices beyond the real count keep falling back to the generated filler,
+   preserving the "endless bubbles" effect. */
+export interface RealInfluencerInput {
+  nicheSlug: string;
+  subNicheSlug: string;
+  name: string;
+  handle: string;
+  city: string | null;
+  why: string | null;
+  tier: string;
+  totalReach: number;
+  networks: { platform: string; followers: number }[];
+}
+
+const slugify = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'e').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+let realByCell = new Map<string, RealInfluencerInput[]>();
+
+export function setRealInfluencers(list: RealInfluencerInput[]) {
+  const next = new Map<string, RealInfluencerInput[]>();
+  for (const item of list) {
+    const ni = NI.findIndex((N) => slugify(N.n) === item.nicheSlug);
+    if (ni < 0) continue;
+    const si = NI[ni].s.findIndex((S) => slugify(S[0]) === item.subNicheSlug);
+    if (si < 0) continue;
+    const key = ni + '.' + si;
+    const arr = next.get(key) ?? [];
+    arr.push(item);
+    next.set(key, arr);
+  }
+  for (const arr of next.values()) arr.sort((a, b) => b.totalReach - a.totalReach);
+  realByCell = next;
+  infs.clear();
+}
+
+const initials = (name: string) => {
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? '') + (parts[parts.length - 1]?.[0] ?? '')).toUpperCase();
+};
+
 /* influencers: the biggest at the center, shrinking outward, endless */
 const infs = new Map<string, Influencer>();
 export function inf(ni: number, si: number, i: number): Influencer {
@@ -185,9 +244,29 @@ export function inf(ni: number, si: number, i: number): Influencer {
   const c0 = infs.get(k);
   if (c0) return c0;
   const N = NI[ni], S = N.s[si];
-  const R = (n: number) => H(ni * 131 + si * 17 + 7, i, n + 10);
   const [q, r] = spiral(i);
   const [x, y] = wpos(q, r);
+
+  const real = realByCell.get(ni + '.' + si)?.[i];
+  if (real) {
+    const nets = real.networks.map((n) => ({ p: n.platform, v: n.followers }));
+    const c: Influencer = {
+      ni, si, i, q, r, x, y, N, S,
+      name: real.name,
+      ini: initials(real.name),
+      handle: '@' + real.handle,
+      city: real.city ?? '',
+      why: real.why ?? '',
+      nets, total: real.totalReach,
+      tier: real.tier,
+      eng: '—',
+      isReal: true,
+    };
+    infs.set(k, c);
+    return c;
+  }
+
+  const R = (n: number) => H(ni * 131 + si * 17 + 7, i, n + 10);
   const lg = 7.5 - 1.55 * Math.log10(1 + i / 3) + (R(1) - 0.5) * 0.35;
   const main = Math.max(1500, Math.round(10 ** lg));
   const nets = N.p.map((p, j) => ({ p, v: j ? Math.round(main * (j === 1 ? 0.15 + 0.45 * R(5) : 0.04 + 0.25 * R(6))) : main }));
@@ -203,6 +282,7 @@ export function inf(ni: number, si: number, i: number): Influencer {
     nets, total,
     tier: total >= 5e6 ? 'Mega' : total >= 1e6 ? 'Macro' : total >= 1e5 ? 'Médio' : 'Micro',
     eng: (1.4 + Math.min(6, Math.log10(1 + i)) * 1.1 + R(12) * 2).toFixed(1).replace('.', ','),
+    isReal: false,
   };
   infs.set(k, c);
   return c;

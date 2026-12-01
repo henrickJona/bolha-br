@@ -1,5 +1,10 @@
-import BolhaMapa from "./components/BolhaMapa";
+import { Suspense } from "react";
+import BolhaMapaWithData from "./components/BolhaMapaWithData";
 
 export default function Home() {
-  return <BolhaMapa />;
+  return (
+    <Suspense fallback={null}>
+      <BolhaMapaWithData />
+    </Suspense>
+  );
 }
