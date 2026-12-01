@@ -332,6 +332,38 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
   },
   {
     nicheIndex: 4,
+    subNicheIndex: 3, // Counter-Strike
+    name: "FalleN",
+    handle: "fallen",
+    why: "Gabriel Toledo, um dos maiores jogadores de Counter-Strike da história, ícone do CS brasileiro.",
+    networks: [{ platform: "Instagram", followers: 1_000_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 3, // Counter-Strike
+    name: "fnx",
+    handle: "linfnx",
+    why: "Lincoln Lau, ex-jogador profissional de Counter-Strike brasileiro.",
+    networks: [{ platform: "Instagram", followers: 843_000 }],
+  },
+  {
+    nicheIndex: 0,
+    subNicheIndex: 3, // Reacts
+    name: "EduKof",
+    handle: "edukof",
+    why: "Criador de conteúdo conhecido por vlogs sobre sua rotina e transformações pessoais.",
+    networks: [{ platform: "Instagram", followers: 3_150_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 2, // Terror
+    name: "Davy Jones",
+    handle: "odavyjones",
+    why: "Criador de conteúdo de games, um dos influenciadores de games mais conhecidos do Brasil.",
+    networks: [{ platform: "Instagram", followers: 1_200_000 }],
+  },
+  {
+    nicheIndex: 4,
     subNicheIndex: 1, // Minecraft (aproximado: jogos variados/GTA RP)
     name: "Robin Hood Gamer",
     handle: "RobinHoodGamer1",
@@ -802,6 +834,72 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
       { platform: "Instagram", followers: 2_400_000 },
       { platform: "YouTube", followers: 5_930_000 },
     ],
+  },
+  // Terceira leva: pedidos específicos do usuário, verificados antes de entrar
+  {
+    nicheIndex: 2,
+    subNicheIndex: 1, // A Fazenda
+    name: "Rico Melquiades",
+    handle: "ricomelquiades",
+    why: "Venceu A Fazenda 13 e é um dos peões mais populares da história do reality nas redes.",
+    networks: [{ platform: "Instagram", followers: 2_900_000 }],
+  },
+  {
+    nicheIndex: 2,
+    subNicheIndex: 2, // Namoro
+    name: "Carol & Radamés",
+    handle: "casalfurlan",
+    why: "Casal campeão do Power Couple Brasil 7.",
+    networks: [{ platform: "Instagram", followers: 5_128 }],
+  },
+  {
+    nicheIndex: 3,
+    subNicheIndex: 1, // Corrida
+    name: "Paulo André",
+    handle: "iampauloandre",
+    why: "Velocista olímpico e ex-BBB, um dos atletas de corrida mais seguidos do Brasil.",
+    networks: [{ platform: "Instagram", followers: 2_300_000 }],
+  },
+  {
+    nicheIndex: 6,
+    subNicheIndex: 2, // Rodeio
+    name: "Starley Rezende",
+    handle: "starley_rezende",
+    why: "Cria conteúdo sobre cavalos, rodeio e vida de fazenda.",
+    networks: [{ platform: "Instagram", followers: 216_000 }],
+  },
+  {
+    nicheIndex: 6,
+    subNicheIndex: 2, // Rodeio
+    name: "Odorico Reis",
+    handle: "odoricoreis",
+    why: "Criador de conteúdo sobre rodeio e cultura agro.",
+    networks: [{ platform: "Instagram", followers: 2_000_000 }],
+  },
+  {
+    nicheIndex: 6,
+    subNicheIndex: 3, // Agronegócio
+    name: "Gabriela Genz",
+    handle: "gabriela_genz",
+    city: "Mercedes/PR",
+    why: "Engenheira agrônoma e produtora rural que fala sobre tecnologia e gestão no agronegócio.",
+    networks: [{ platform: "Instagram", followers: 115_000 }],
+  },
+  {
+    nicheIndex: 3,
+    subNicheIndex: 0, // Musculação
+    name: "Renato Cariani",
+    handle: "renato_cariani",
+    why: "Fisiculturista profissional, um dos maiores nomes do bodybuilding brasileiro.",
+    networks: [{ platform: "Instagram", followers: 11_400_000 }],
+  },
+  {
+    nicheIndex: 0,
+    subNicheIndex: 3, // Reacts
+    name: "Jon Vlogs",
+    handle: "jonvlogs",
+    why: "Um dos influenciadores brasileiros mais seguidos, com vlogs do dia a dia e viagens.",
+    networks: [{ platform: "Instagram", followers: 22_000_000 }],
   },
 ];
 
