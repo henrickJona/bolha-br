@@ -1,7 +1,7 @@
 /* Imperative logic for the bubble map: scene, camera, canvas, panels and events.
    Ported 1:1 from the prototype in prototype/index.html, wrapped in a mount
    function that returns a cleanup (for React's useEffect). */
-import { NI, NEWS as ALL_NEWS, TYC, PC, D, RY, H, fmt, esc, ago, wpos, spiral, indexOf, inf, infsCount, setRealInfluencers, reachScale, type Influencer, type NewsItem, type RealInfluencerInput } from './data';
+import { NI, NEWS as ALL_NEWS, TYC, PC, D, RY, H, fmt, esc, ago, wpos, spiral, indexOf, inf, infsCount, setRealInfluencers, reachScale, BUBBLE_FILL, type Influencer, type NewsItem, type RealInfluencerInput } from './data';
 import { ST, PREV, NOW, pub, isF, pk, keyLabel, followsNews, save } from './state';
 
 type Scene = { t: 'root' } | { t: 'niche'; ni: number } | { t: 'sub'; ni: number; si: number };
@@ -274,7 +274,7 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
           const [sx, sy, sz, t] = fish(...toS(wx, wy));
           if (t > tmax) continue;
           const c = subInf(q, r);
-          const rad = z * 0.47 * sz * reachScale(c.total);
+          const rad = z * 0.47 * sz * reachScale(c.total) * BUBBLE_FILL;
           if (rad < 0.6 || sx < -rad || sy < -rad || sx > W + rad || sy > Hh + rad) continue;
           const fade = Math.min(1, Math.max(0, (sz - 0.04) / 0.22)) * SA;
           bubble(sx, sy, rad, c.N.c, fade, 0);

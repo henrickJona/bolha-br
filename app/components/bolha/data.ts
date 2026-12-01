@@ -150,7 +150,7 @@ export const fmt = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1
    (thousands) without any single bubble dwarfing its neighbors.
    REACH_SCALE_MIN/MAX/LOG_FLOOR/LOG_CEIL are the tunable parameters. */
 const REACH_SCALE_MIN = 0.65;
-const REACH_SCALE_MAX = 1.55;
+const REACH_SCALE_MAX = 1.2;
 const REACH_LOG_FLOOR = 3; // log10(1_000) — at or below this reach, use the minimum size
 const REACH_LOG_CEIL = 7.8; // log10(~63_000_000) — at or above this reach, use the maximum size
 export const reachScale = (total: number) => {
@@ -158,6 +158,13 @@ export const reachScale = (total: number) => {
   const t = Math.min(1, Math.max(0, (lg - REACH_LOG_FLOOR) / (REACH_LOG_CEIL - REACH_LOG_FLOOR)));
   return REACH_SCALE_MIN + t * (REACH_SCALE_MAX - REACH_SCALE_MIN);
 };
+
+/* Final gap between neighboring bubbles: shrinks every bubble's radius by a
+   fixed proportion, after reachScale, so even two max-size neighbors
+   (REACH_SCALE_MAX each) never touch — they just end up as big as they can
+   get without crowding each other. Tune this single number to open/close
+   the gap. */
+export const BUBBLE_FILL = 0.8;
 const ESC_MAP: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
 const strip = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
