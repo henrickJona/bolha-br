@@ -145,17 +145,22 @@ export const pick = <T,>(a: T[], v: number): T => a[Math.floor(v * a.length)];
 export const fmt = (n: number) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' mi' : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n));
 
 /* Extra size multiplier for a bubble based on its real reach (followers/
-   subscribers), on top of the position-based lens sizing. Log scale so a
-   mega account (tens of millions) reads as clearly bigger than a micro one
-   (thousands) without any single bubble dwarfing its neighbors.
-   REACH_SCALE_MIN/MAX/LOG_FLOOR/LOG_CEIL are the tunable parameters. */
-const REACH_SCALE_MIN = 0.65;
-const REACH_SCALE_MAX = 1.2;
-const REACH_LOG_FLOOR = 3; // log10(1_000) — at or below this reach, use the minimum size
-const REACH_LOG_CEIL = 7.8; // log10(~63_000_000) — at or above this reach, use the maximum size
+   subscribers), on top of the position-based lens sizing. Square-root scale
+   (bubble area roughly proportional to reach, the usual convention for
+   data-viz bubbles) so e.g. 500k vs 7mi reads as a clearly different size —
+   a plain log scale compresses exactly that kind of mid-range difference
+   into almost nothing. REACH_CEIL is a cap, not the dataset's actual max:
+   a single outlier (Anitta at 62mi) would otherwise swallow the whole range
+   and flatten everyone else's differences again.
+   REACH_SCALE_MIN/MAX/FLOOR/CEIL are the tunable parameters. */
+const REACH_SCALE_MIN = 0.5;
+const REACH_SCALE_MAX = 1.8;
+const REACH_FLOOR = 1_000; // at or below this reach, use the minimum size
+const REACH_CEIL = 15_000_000; // at or above this reach, use the maximum size
 export const reachScale = (total: number) => {
-  const lg = Math.log10(Math.max(1, total));
-  const t = Math.min(1, Math.max(0, (lg - REACH_LOG_FLOOR) / (REACH_LOG_CEIL - REACH_LOG_FLOOR)));
+  const floorSqrt = Math.sqrt(REACH_FLOOR);
+  const ceilSqrt = Math.sqrt(REACH_CEIL);
+  const t = Math.min(1, Math.max(0, (Math.sqrt(Math.max(0, total)) - floorSqrt) / (ceilSqrt - floorSqrt)));
   return REACH_SCALE_MIN + t * (REACH_SCALE_MAX - REACH_SCALE_MIN);
 };
 
@@ -164,7 +169,7 @@ export const reachScale = (total: number) => {
    (REACH_SCALE_MAX each) never touch — they just end up as big as they can
    get without crowding each other. Tune this single number to open/close
    the gap. */
-export const BUBBLE_FILL = 0.8;
+export const BUBBLE_FILL = 0.48;
 const ESC_MAP: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
 const strip = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
