@@ -3,9 +3,9 @@
 import { useEffect } from 'react';
 import { mountBolha } from './bolha/mount';
 
-/* Casca estática do protótipo (prototype/index.html): todo o conteúdo dinâmico
-   é injetado por mountBolha() diretamente no DOM, fora do React, para preservar
-   o comportamento original 1:1. */
+/* Static shell of the prototype (prototype/index.html): all dynamic content
+   is injected by mountBolha() directly into the DOM, outside React, to keep
+   the original behavior 1:1. */
 export default function BolhaMapa() {
   useEffect(() => {
     const cleanup = mountBolha();

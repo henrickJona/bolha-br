@@ -1,5 +1,5 @@
-/* Dados de exemplo e funções puras do mapa de bolhas (sem DOM).
-   Portado 1:1 do protótipo em prototype/index.html. */
+/* Sample data and pure functions for the bubble map (no DOM).
+   Ported 1:1 from the prototype in prototype/index.html. */
 
 export type SubNiche = [name: string, examples: string[]];
 
@@ -95,7 +95,7 @@ export const NI: Niche[] = [
     ['Análise', ['Análises táticas desenhadas na prancheta', 'Ex-jogador da base que virou comentarista']] ] },
 ];
 
-/* notícias de exemplo: who = posição do influencer na bolha (0 = o maior) */
+/* sample news: who = influencer's position in the bubble (0 = the biggest) */
 export const NEWS: NewsItem[] = [
   { ni: 4, si: 3, ty: 'Ao vivo', m: 8, title: 'Major de CS: time brasileiro avança aos playoffs', body: '{a} narrou o jogo decisivo para mais de 300 mil pessoas na Twitch.', src: ['Twitch', 'Site de esports'], who: [0] },
   { ni: 4, si: 3, ty: 'Anúncio', m: 35, title: '{a} desiste da aposentadoria', body: 'Em live, disse que segue jogando em 2027. O clipe passou de 2 milhões de views no X.', src: ['X', 'Site de esports', 'YouTube'], who: [1] },
@@ -146,7 +146,7 @@ const ESC_MAP: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;'
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
 const strip = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/* espiral hexagonal: índice 0 no centro, depois anel a anel */
+/* hexagonal spiral: index 0 at the center, then ring by ring */
 const rings = new Map<number, { list: [number, number][]; map: Map<string, number> }>();
 function ring(k: number) {
   let R = rings.get(k);
@@ -178,7 +178,7 @@ export function indexOf(q: number, r: number): number {
 }
 export const wpos = (q: number, r: number): [number, number] => [q + r / 2, r * RY];
 
-/* influencers: os maiores no centro, diminuindo para fora, sem fim */
+/* influencers: the biggest at the center, shrinking outward, endless */
 const infs = new Map<string, Influencer>();
 export function inf(ni: number, si: number, i: number): Influencer {
   const k = ni + '.' + si + '.' + i;

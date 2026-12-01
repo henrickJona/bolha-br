@@ -31,6 +31,10 @@ Todos os dados do protótipo são fictícios (nomes gerados). Nunca atribuir not
 - Sem fotos de pessoas reais por enquanto (no site real, só imagens com licença livre, ex. Wikimedia Commons, com crédito ao autor).
 - O usuário prefere conversar em português e costuma pedir "me diga o que entendeu" antes de mudanças grandes.
 
+## Convenções de código
+
+- **Sem português no código**: nomes de variáveis, funções, tipos e comentários em inglês. Português só no conteúdo em si (textos de UI, dados de exemplo, notícias) e em documentos como este CLAUDE.md.
+
 ## Plano técnico
 
 - **Stack**: Next.js (App Router) + TypeScript, deploy na Vercel conectada ao GitHub (push = deploy).

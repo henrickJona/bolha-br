@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Niche {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  name      String
+  color     String
+  platforms String[]
+  subNiches SubNiche[]
+  createdAt DateTime   @default(now())
+
+  @@map("niches")
+}
+
+model SubNiche {
+  id          String       @id @default(cuid())
+  slug        String
+  name        String
+  niche       Niche        @relation(fields: [nicheId], references: [id], onDelete: Cascade)
+  nicheId     String
+  influencers Influencer[]
+  news        NewsItem[]
+  createdAt   DateTime     @default(now())
+
+  @@unique([nicheId, slug])
+  @@map("sub_niches")
+}
+
+model Influencer {
+  id         String              @id @default(cuid())
+  subNiche   SubNiche            @relation(fields: [subNicheId], references: [id], onDelete: Cascade)
+  subNicheId String
+  name       String
+  handle     String              @unique
+  city       String?
+  why        String?
+  tier       String
+  totalReach Int                 @default(0)
+  engagement Float               @default(0)
+  networks   InfluencerNetwork[]
+  newsLinks  NewsInfluencer[]
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([subNicheId])
+  @@map("influencers")
+}
+
+model InfluencerNetwork {
+  id           String     @id @default(cuid())
+  influencer   Influencer @relation(fields: [influencerId], references: [id], onDelete: Cascade)
+  influencerId String
+  platform     String
+  followers    Int        @default(0)
+
+  @@unique([influencerId, platform])
+  @@map("influencer_networks")
+}
+
+model NewsItem {
+  id          String           @id @default(cuid())
+  subNiche    SubNiche         @relation(fields: [subNicheId], references: [id], onDelete: Cascade)
+  subNicheId  String
+  type        String
+  title       String
+  body        String
+  publishedAt DateTime
+  sources     Source[]
+  influencers NewsInfluencer[]
+  createdAt   DateTime         @default(now())
+
+  @@index([subNicheId])
+  @@map("news_items")
+}
+
+/// Source confirming a news item. Business rule (see CLAUDE.md): a news
+/// item is only published once it has at least 2 sources — this is
+/// checked by the collector before creating the NewsItem, not by the database.
+model Source {
+  id         String   @id @default(cuid())
+  newsItem   NewsItem @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+  newsItemId String
+  name       String
+  url        String?
+
+  @@map("sources")
+}
+
+model NewsInfluencer {
+  newsItem     NewsItem   @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+  newsItemId   String
+  influencer   Influencer @relation(fields: [influencerId], references: [id], onDelete: Cascade)
+  influencerId String
+
+  @@id([newsItemId, influencerId])
+  @@map("news_influencers")
+}

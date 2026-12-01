@@ -1,4 +1,4 @@
-/* Estado salvo no navegador (no site real: conta). Sem DOM além de localStorage. */
+/* State saved in the browser (on the real site: an account). No DOM besides localStorage. */
 import { NI, inf } from './data';
 
 interface StateShape {

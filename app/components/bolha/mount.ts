@@ -1,6 +1,6 @@
-/* Lógica imperativa do mapa de bolhas: cena, câmera, canvas, painéis e eventos.
-   Portado 1:1 do protótipo em prototype/index.html, dentro de uma função de
-   montagem que devolve um cleanup (para useEffect do React). */
+/* Imperative logic for the bubble map: scene, camera, canvas, panels and events.
+   Ported 1:1 from the prototype in prototype/index.html, wrapped in a mount
+   function that returns a cleanup (for React's useEffect). */
 import { NI, NEWS, TYC, PC, D, RY, H, fmt, esc, ago, wpos, spiral, indexOf, inf, infsCount, type Influencer, type NewsItem } from './data';
 import { ST, PREV, NOW, pub, isF, pk, keyLabel, followsNews, save } from './state';
 
@@ -99,7 +99,7 @@ export function mountBolha(): () => void {
   }
   const LVN = ['Nichos', 'Sub-nichos', 'Rostos', 'Perfis', 'Ficha completa'];
 
-  /* lente: plana no meio, olho de peixe só nas bordas da tela */
+  /* lens: flat in the middle, fisheye only at the screen edges */
   const M = () => Math.max(70, Math.min(W, Hh) * 0.15);
   const toS = (x: number, y: number): [number, number] => [(x - cam.x) * cam.z + LX, (y - cam.y) * cam.z + LY];
   const linW = (sx: number, sy: number): [number, number] => [(sx - LX) / cam.z + cam.x, (sy - LY) / cam.z + cam.y];
@@ -172,7 +172,7 @@ export function mountBolha(): () => void {
     return [a, b];
   }
 
-  /* animação de entrada: as bolhas sobem de baixo, de baixo pra cima, com um leve quique */
+  /* entrance animation: bubbles rise from the bottom, bottom row first, with a slight bounce */
   let intro: number | null = null;
   const INTRO = 1300;
   function introAt(sx: number, sy: number, i: number) {
@@ -314,7 +314,7 @@ export function mountBolha(): () => void {
     showCard(busy ? null : fc);
   }
 
-  /* ficha */
+  /* profile card */
   function showCard(c: Influencer | null) {
     if (c === focus) return;
     focus = c;
@@ -384,7 +384,7 @@ export function mountBolha(): () => void {
     tt = setTimeout(() => toastEl.classList.remove('on'), 1800);
   }
 
-  /* painel: rolando / para você / em alta / palpites */
+  /* panel: news feed / for you / trending / polls */
   let feedOpen = innerWidth > 900;
   let tab: 'news' | 'you' | 'up' | 'bet' = 'news';
   function fill(n: NewsItem, t: string): string {
@@ -604,7 +604,7 @@ export function mountBolha(): () => void {
     }
   }
 
-  /* avisos */
+  /* alerts */
   let alertsOpen = false;
   function alertList(): AlertItem[] {
     const L: AlertItem[] = NEWS.filter(followsNews).map((n) => ({
@@ -657,7 +657,7 @@ export function mountBolha(): () => void {
     }
   }
 
-  /* compartilhar */
+  /* sharing */
   function openShare(col: string, top: string, title: string, body: string, text: string) {
     sheetEl.innerHTML = `<div class="story" style="background:linear-gradient(160deg,${col},#f3f5f7 140%)"><small>${esc(top)}</small><div><h2>${esc(title)}</h2><p>${esc(body)}</p></div><footer>Bolha BR · veja o que rola em cada bolha</footer></div>
   <div class="nact" style="justify-content:center"><button class="btn" id="cp">Copiar texto</button><button class="btn ghost" id="cl">Fechar</button></div><p class="fnote">No site real, vira uma imagem pronta para o story, com o link.</p>`;
@@ -683,7 +683,7 @@ export function mountBolha(): () => void {
     openShare(c.N.c, c.N.n + ' › ' + c.S[0] + ' · ' + c.tier, c.name, 'Ficou famoso por: ' + c.why + ' · ' + fmt(c.total) + ' seguidores', c.name + ' (' + c.handle + '): ' + c.why + ' — via Bolha BR');
   }
 
-  /* seguir bolha atual */
+  /* follow current bubble */
   function curKey(): string | null {
     if (scene.t === 'niche') return 'n' + scene.ni;
     if (scene.t === 'sub') return 's' + scene.ni + '.' + scene.si;
@@ -715,7 +715,7 @@ export function mountBolha(): () => void {
     save();
   }
 
-  /* caminho no topo */
+  /* breadcrumb path at the top */
   function renderPath() {
     const p = ['<button data-go="root" class="brand">Bolha <span>BR</span></button>'];
     if (scene.t !== 'root') {
@@ -737,7 +737,7 @@ export function mountBolha(): () => void {
     if (b.dataset.go === 'niche' && scene.t === 'sub') goTo({ t: 'niche', ni: scene.ni }, scene.si);
   }
 
-  /* animação e transições */
+  /* animation and transitions */
   const pts = new Map<number, { x: number; y: number; t: number }>();
   let anim: Anim | null = null;
   let coast: { x: number; y: number } | null = null;
@@ -987,7 +987,7 @@ export function mountBolha(): () => void {
     resize();
   }
 
-  /* --- montagem: liga tudo e começa o loop --- */
+  /* --- mount: wire everything up and start the loop --- */
   resize();
   {
     const c = centroid();

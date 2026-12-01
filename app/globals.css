@@ -1,9 +1,9 @@
-/* Portado do protótipo (prototype/index.html).
-   VOICE: brincalhão, noturno, como um relógio na mão
-   IDEA: a grade de apps do Apple Watch, em camadas: nicho › sub-nicho › influencer › ficha
-   PICTURE: a lente olho de peixe em tela cheia
-   COLOUR and TYPE: preto de relógio, uma cor viva por nicho; Sora
-   LAYOUT: canvas cheio, caminho e voltar no topo, zoom embaixo, ficha à direita (ou embaixo no celular) */
+/* Ported from the prototype (prototype/index.html).
+   VOICE: playful, nocturnal, like a watch on your wrist
+   IDEA: the Apple Watch app grid, in layers: niche › sub-niche › influencer › profile card
+   PICTURE: the fisheye lens, full screen
+   COLOUR and TYPE: watch black, one vivid color per niche; Sora
+   LAYOUT: full canvas, path and back at the top, zoom at the bottom, profile card on the right (or bottom on mobile) */
 :root { color-scheme: dark; --bg: #05070a; --ink: #f3f5f7; --mut: #9aa3ad; --card: rgba(18, 22, 28, .92); --line: rgba(255, 255, 255, .1); }
 * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
 html, body { height: 100%; }
@@ -50,7 +50,7 @@ button:focus-visible { outline: 2px solid #2fd27a; outline-offset: 2px; }
 .sim button { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); font: 13px var(--font-sora), sans-serif; text-align: left; cursor: pointer; padding: 6px 0; }
 .sim button i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 11px; color: #05070a; }
 .note { color: var(--mut); font-size: 12px; margin: 14px 0 0; }
-/* abas, seguir, avisos, compartilhar */
+/* tabs, follow, alerts, sharing */
 .fh, .tabs { flex: none; }
 .tabs { display: flex; gap: 4px; padding: 8px 10px 0; overflow-x: auto; scrollbar-width: none; }
 .tabs button { flex: none; height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: none; color: var(--mut); font: 600 13px var(--font-sora), sans-serif; cursor: pointer; }
@@ -100,7 +100,7 @@ button:focus-visible { outline: 2px solid #2fd27a; outline-offset: 2px; }
 .story footer { font-weight: 800; font-size: 14px; }
 .toast { position: fixed; left: 50%; top: 76px; transform: translate(-50%, -8px); background: #f3f5f7; color: #05070a; font: 600 13px var(--font-sora), sans-serif; padding: 10px 16px; border-radius: 20px; opacity: 0; transition: .25s; z-index: 10; pointer-events: none; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
-/* painel rolando agora */
+/* news feed panel */
 .feed { position: fixed; left: max(3vw, 14px); top: 76px; bottom: 16px; width: 340px; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 22px; backdrop-filter: blur(14px); transition: transform .25s, opacity .25s; z-index: 2; }
 .feed.off { transform: translateX(-24px); opacity: 0; pointer-events: none; }
 .fh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px 14px 12px 18px; border-bottom: 1px solid var(--line); }
