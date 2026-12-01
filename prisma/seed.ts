@@ -478,6 +478,14 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
       { platform: "YouTube", followers: 1_550_000 },
     ],
   },
+  {
+    nicheIndex: 6,
+    subNicheIndex: 0, // Vida no campo
+    name: "Richard Rasmussen",
+    handle: "richardselvagem",
+    why: "Biólogo e apresentador que mostra expedições pela natureza e vida selvagem pelo Brasil.",
+    networks: [{ platform: "Instagram", followers: 4_000_000 }],
+  },
   // Beleza & Moda (2/4)
   {
     nicheIndex: 7,
