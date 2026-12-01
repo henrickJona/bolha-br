@@ -76,7 +76,15 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
       { platform: "YouTube", followers: 5_000_000 },
     ],
   },
-  // Funk & Música (2/4)
+  {
+    nicheIndex: 0,
+    subNicheIndex: 0, // Esquetes
+    name: "Virginia Fonseca",
+    handle: "virginia",
+    why: "Uma das maiores influenciadoras do Brasil, com conteúdo de humor, família e lifestyle.",
+    networks: [{ platform: "Instagram", followers: 53_600_000 }],
+  },
+  // Funk & Música (4/4)
   {
     nicheIndex: 1,
     subNicheIndex: 0, // Funk
@@ -93,6 +101,26 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
     handle: "ferrugem",
     why: "Cantor de pagode com vários hits nas rádios e uma base enorme de fãs nas redes.",
     networks: [{ platform: "Instagram", followers: 10_000_000 }],
+  },
+  {
+    nicheIndex: 1,
+    subNicheIndex: 2, // Rap & Trap
+    name: "Matuê",
+    handle: "matue",
+    city: "Fortaleza/CE",
+    why: "Um dos maiores nomes do trap brasileiro, dono do selo 30PRAUM.",
+    networks: [{ platform: "Instagram", followers: 10_300_000 }],
+  },
+  {
+    nicheIndex: 1,
+    subNicheIndex: 3, // Covers
+    name: "Lord Vinheteiro",
+    handle: "vinheteiro",
+    why: "Famoso por covers de piano de músicas populares, com um dos maiores canais de covers do Brasil.",
+    networks: [
+      { platform: "YouTube", followers: 7_000_000 },
+      { platform: "Instagram", followers: 2_000_000 },
+    ],
   },
   // Reality & BBB (2/4)
   {
@@ -111,6 +139,22 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
     handle: "julianofloss",
     why: "Dançarino que virou um dos ex-participantes do BBB mais seguidos do Instagram.",
     networks: [{ platform: "Instagram", followers: 7_300_000 }],
+  },
+  {
+    nicheIndex: 2,
+    subNicheIndex: 0, // BBB
+    name: "Solange Couto",
+    handle: "solangecouto",
+    why: "Atriz e participante do BBB 26, uma das mais seguidas da edição.",
+    networks: [{ platform: "Instagram", followers: 1_000_000 }],
+  },
+  {
+    nicheIndex: 2,
+    subNicheIndex: 0, // BBB
+    name: "Marciele Albuquerque",
+    handle: "marciele.albuquerque",
+    why: "Participante do BBB 26 que ganhou seguidores durante o confinamento.",
+    networks: [{ platform: "Instagram", followers: 806_000 }],
   },
   // Fitness (4/4)
   {
@@ -156,6 +200,22 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
     handle: "bellafalconi",
     why: "Personal trainer e influenciadora fitness, referência em treino para mulheres no Brasil.",
     networks: [{ platform: "Instagram", followers: 4_100_000 }],
+  },
+  {
+    nicheIndex: 3,
+    subNicheIndex: 0, // Musculação
+    name: "Leo Stronda",
+    handle: "leostronda",
+    why: "Fisiculturista e um dos maiores influenciadores de treino pesado do Brasil.",
+    networks: [{ platform: "Instagram", followers: 6_600_000 }],
+  },
+  {
+    nicheIndex: 3,
+    subNicheIndex: 0, // Musculação
+    name: "Julio Balestrin",
+    handle: "juliobalestrinoficial",
+    why: "Fisiculturista e treinador, um dos maiores nomes do fitness masculino no Brasil.",
+    networks: [{ platform: "Instagram", followers: 6_700_000 }],
   },
   // Games (4/4)
   {
@@ -206,7 +266,114 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
     why: "Streamer brasileiro de jogos variados na Twitch.",
     networks: [{ platform: "Twitch", followers: 900_000 }],
   },
-  // Finanças (2/4)
+  {
+    nicheIndex: 4,
+    subNicheIndex: 3, // Counter-Strike
+    name: "Gaules",
+    handle: "gaules",
+    why: "O maior streamer de Counter-Strike do Brasil, referência em transmissões de campeonatos de CS.",
+    networks: [{ platform: "Twitch", followers: 4_300_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 0, // Free Fire
+    name: "NOBRU",
+    handle: "NobruTV",
+    why: "Um dos jogadores e criadores de conteúdo de Free Fire mais populares do Brasil.",
+    networks: [{ platform: "YouTube", followers: 16_500_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 0, // Free Fire
+    name: "T3ddy",
+    handle: "T3ddy",
+    why: "Criador de conteúdo de Free Fire com um dos maiores canais do gênero no Brasil.",
+    networks: [{ platform: "YouTube", followers: 19_200_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 0, // Free Fire
+    name: "Coringa",
+    handle: "loud_coringa",
+    why: "Co-fundador da LOUD e um dos streamers mais assistidos do mundo na Twitch.",
+    networks: [{ platform: "Twitch", followers: 5_300_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 1, // Minecraft
+    name: "rezendeevil",
+    handle: "rezendeevil",
+    why: "Um dos maiores canais de Minecraft e games do Brasil no YouTube.",
+    networks: [{ platform: "YouTube", followers: 34_600_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 1, // Minecraft
+    name: "BRKsEDU",
+    handle: "BRKsEDU",
+    why: "Canal de games conhecido pelas séries de Minecraft no YouTube brasileiro.",
+    networks: [{ platform: "YouTube", followers: 10_000_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 2, // Terror
+    name: "viniccius13",
+    handle: "viniccius13",
+    why: "Criador de conteúdo de games conhecido pelas reações em jogos de terror.",
+    networks: [{ platform: "YouTube", followers: 6_400_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 3, // Counter-Strike (aproximado: jogos variados)
+    name: "CEROL",
+    handle: "cerol",
+    why: "Criador de conteúdo de games com um dos maiores canais de jogos variados do Brasil.",
+    networks: [{ platform: "YouTube", followers: 7_900_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 1, // Minecraft (aproximado: jogos variados/GTA RP)
+    name: "Robin Hood Gamer",
+    handle: "RobinHoodGamer1",
+    why: "Um dos maiores canais de games do Brasil, com conteúdo de jogos variados.",
+    networks: [{ platform: "YouTube", followers: 22_600_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 0, // Free Fire (aproximado: jogos variados/GTA RP)
+    name: "Mateus Erd",
+    handle: "OMateusErd",
+    why: "Criador de conteúdo de games com um dos maiores canais de jogos variados do Brasil.",
+    networks: [{ platform: "YouTube", followers: 13_800_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 0, // Free Fire
+    name: "BETO GAMER",
+    handle: "BETOGAMER10",
+    why: "Criador de conteúdo de games focado em Free Fire e jogos variados.",
+    networks: [{ platform: "YouTube", followers: 11_000_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 2, // Terror (aproximado: jogos retrô/variados)
+    name: "BaixaMemoria",
+    handle: "BaixaMemoria",
+    why: "Canal de games brasileiro com conteúdo de jogos variados e nostalgia gamer.",
+    networks: [{ platform: "YouTube", followers: 5_400_000 }],
+  },
+  {
+    nicheIndex: 4,
+    subNicheIndex: 1, // Minecraft (aproximado: GTA RP/variados)
+    name: "Bistecone",
+    handle: "bisteconee",
+    why: "Streamer brasileiro conhecido por lives diárias de jogos variados na Twitch.",
+    networks: [
+      { platform: "Twitch", followers: 2_074_000 },
+      { platform: "Instagram", followers: 2_000_000 },
+    ],
+  },
+  // Finanças (4/4)
   {
     nicheIndex: 5,
     subNicheIndex: 0, // Investimentos
@@ -226,7 +393,79 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
     why: "Criou o canal 'Me Poupe!' ensinando a sair das dívidas e organizar as finanças de um jeito simples.",
     networks: [{ platform: "YouTube", followers: 11_300_000 }],
   },
-  // Agro (1/4)
+  {
+    nicheIndex: 5,
+    subNicheIndex: 0, // Investimentos
+    name: "Eduardo Feldberg",
+    handle: "eduardofeldberg",
+    why: "Educador financeiro com conteúdo sobre investimentos e mercado para o público geral.",
+    networks: [{ platform: "Instagram", followers: 3_600_000 }],
+  },
+  {
+    nicheIndex: 5,
+    subNicheIndex: 0, // Investimentos
+    name: "Tiago Reis",
+    handle: "tiagogreis",
+    why: "Analista de investimentos, fundador de uma das maiores casas de análise do Brasil.",
+    networks: [{ platform: "Instagram", followers: 1_700_000 }],
+  },
+  {
+    nicheIndex: 5,
+    subNicheIndex: 0, // Investimentos
+    name: "Charles Mendlowicz",
+    handle: "charles.wicz",
+    why: "Criador de conteúdo sobre investimentos e mercado financeiro.",
+    networks: [{ platform: "Instagram", followers: 791_000 }],
+  },
+  {
+    nicheIndex: 5,
+    subNicheIndex: 1, // Dívidas
+    name: "Nath Finanças",
+    handle: "nathfinancas",
+    why: "Ensina organização financeira e como sair das dívidas de um jeito acessível.",
+    networks: [{ platform: "Instagram", followers: 1_100_000 }],
+  },
+  {
+    nicheIndex: 5,
+    subNicheIndex: 1, // Dívidas
+    name: "Papai Financeiro",
+    handle: "papaifinanceiro",
+    why: "Fala sobre orçamento familiar e como sair das dívidas com linguagem simples.",
+    networks: [{ platform: "Instagram", followers: 1_400_000 }],
+  },
+  {
+    nicheIndex: 5,
+    subNicheIndex: 2, // Empreender
+    name: "Gustavo Cerbasi",
+    handle: "gustavocerbasi",
+    why: "Consultor e autor de best-sellers sobre educação financeira e empreendedorismo.",
+    networks: [{ platform: "Instagram", followers: 1_800_000 }],
+  },
+  {
+    nicheIndex: 5,
+    subNicheIndex: 3, // Cripto
+    name: "Raul Sena",
+    handle: "oraulsena",
+    why: "Cria conteúdo sobre criptomoedas e investimentos digitais.",
+    networks: [{ platform: "Instagram", followers: 1_100_000 }],
+  },
+  // Agro (2/4)
+  {
+    nicheIndex: 6,
+    subNicheIndex: 1, // Sertanejo
+    name: "Jorge & Mateus",
+    handle: "jorgeemateus",
+    why: "Uma das duplas sertanejas mais seguidas do Brasil, com décadas de carreira e shows lotados.",
+    networks: [{ platform: "Instagram", followers: 18_000_000 }],
+  },
+  {
+    nicheIndex: 6,
+    subNicheIndex: 1, // Sertanejo
+    name: "Henrique & Juliano",
+    handle: "henriqueejuliano",
+    why: "Dupla sertaneja com vários hits e uma das maiores bases de fãs do gênero.",
+    networks: [{ platform: "Instagram", followers: 14_000_000 }],
+  },
   {
     nicheIndex: 6,
     subNicheIndex: 0, // Vida no campo
@@ -256,6 +495,30 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
     why: "Referência em skincare no Brasil, testa produtos e explica rotina de cuidados com a pele.",
     networks: [{ platform: "Instagram", followers: 19_000_000 }],
   },
+  {
+    nicheIndex: 7,
+    subNicheIndex: 1, // Moda
+    name: "Marina Ruy Barbosa",
+    handle: "marinarbarbosa",
+    why: "Atriz e uma das maiores influenciadoras de moda do Brasil no Instagram.",
+    networks: [{ platform: "Instagram", followers: 40_300_000 }],
+  },
+  {
+    nicheIndex: 7,
+    subNicheIndex: 1, // Moda
+    name: "Gisele Bündchen",
+    handle: "gisele",
+    why: "Uma das top models brasileiras mais conhecidas do mundo, com forte presença de moda nas redes.",
+    networks: [{ platform: "Instagram", followers: 23_200_000 }],
+  },
+  {
+    nicheIndex: 7,
+    subNicheIndex: 2, // Cabelo
+    name: "Rodrigo Cintra",
+    handle: "rodrigocintra",
+    why: "Cabeleireiro e empresário, referência em transformação capilar no Brasil.",
+    networks: [{ platform: "Instagram", followers: 5_000_000 }],
+  },
   // Culinária (2/4)
   {
     nicheIndex: 8,
@@ -276,6 +539,62 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
     city: "Salvador/BA",
     why: "Baiano que virou fenômeno do churrasco e da comida de rua, misturando técnica de restaurante com receitas simples.",
     networks: [{ platform: "Instagram", followers: 12_000_000 }],
+  },
+  {
+    nicheIndex: 8,
+    subNicheIndex: 0, // Receitas rápidas
+    name: "Tastemade Brasil",
+    handle: "tastemadebr",
+    why: "Canal de receitas rápidas e práticas em vídeos curtos, um dos maiores de gastronomia do Brasil.",
+    networks: [{ platform: "Instagram", followers: 3_300_000 }],
+  },
+  {
+    nicheIndex: 8,
+    subNicheIndex: 1, // Comida de rua
+    name: "Henrique Fogaça",
+    handle: "henrique_fogaca74",
+    why: "Chef e jurado de TV conhecido também por hambúrgueres e comida de rua.",
+    networks: [{ platform: "Instagram", followers: 4_900_000 }],
+  },
+  {
+    nicheIndex: 8,
+    subNicheIndex: 1, // Comida de rua
+    name: "Netão Bom Beef",
+    handle: "netaobombeef",
+    why: "Criador de conteúdo de churrasco e comida de rua.",
+    networks: [{ platform: "Instagram", followers: 2_100_000 }],
+  },
+  {
+    nicheIndex: 8,
+    subNicheIndex: 2, // Confeitaria
+    name: "Paola Carosella",
+    handle: "paolacarosella",
+    why: "Chef e ex-jurada de MasterChef Brasil, referência em gastronomia no país.",
+    networks: [{ platform: "Instagram", followers: 5_400_000 }],
+  },
+  {
+    nicheIndex: 8,
+    subNicheIndex: 2, // Confeitaria
+    name: "Bela Gil",
+    handle: "belagil",
+    why: "Referência em culinária saudável e natural no Brasil.",
+    networks: [{ platform: "Instagram", followers: 1_700_000 }],
+  },
+  {
+    nicheIndex: 8,
+    subNicheIndex: 3, // Comida de vó
+    name: "Edu Guedes",
+    handle: "eduguedesoficial",
+    why: "Apresentador e cozinheiro com décadas de receitas caseiras na TV e nas redes.",
+    networks: [{ platform: "Instagram", followers: 4_000_000 }],
+  },
+  {
+    nicheIndex: 8,
+    subNicheIndex: 3, // Comida de vó
+    name: "Érick Jacquin",
+    handle: "erickjacquin",
+    why: "Chef francês radicado no Brasil, jurado de MasterChef Brasil.",
+    networks: [{ platform: "Instagram", followers: 4_200_000 }],
   },
   // Futebol (3/4)
   {
