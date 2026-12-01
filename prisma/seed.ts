@@ -324,7 +324,7 @@ const REAL_INFLUENCERS: SeedInfluencer[] = [
   },
   {
     nicheIndex: 4,
-    subNicheIndex: 3, // Counter-Strike (aproximado: jogos variados)
+    subNicheIndex: 0, // Free Fire
     name: "CEROL",
     handle: "cerol",
     why: "Criador de conteúdo de games com um dos maiores canais de jogos variados do Brasil.",
