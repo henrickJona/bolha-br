@@ -18,6 +18,128 @@ const slugify = (s: string) =>
 const MIN_SUBSCRIBERS = 50_000;
 const MAX_PER_SUB_NICHE = 5;
 
+/**
+ * Exact channel titles known to be organizations, brands, leagues, TV shows/networks,
+ * or news outlets rather than an individual (or small group of) content creator(s).
+ * Keep this in sync with removals done directly in the database.
+ */
+const ORG_NAME_DENYLIST = new Set(
+  [
+    "1Bilhão Educação Financeira",
+    "A Casa",
+    "A Fazenda",
+    "A Voz da Torcida",
+    "ALPHA FREEFIRE",
+    "Análise Verdão",
+    "Bake Off Brasil",
+    "Big Brother Brasil",
+    "BLAST Premier CS2 Highlights",
+    "Bodybuilder Gym Brasil",
+    "Boom Comedy Live",
+    "BRTVMAX",
+    "Categoria Canal",
+    "CHASE BRASIL",
+    "Counter Strike Proland",
+    "Crypto Minuto - Notícias cripto",
+    "Culinária em Casa",
+    "Dulce Delight Brasil",
+    "ELITE FF",
+    "Endeavor Brasil",
+    "ESL Counter-Strike",
+    "ESL Counter-Strike Highlights",
+    "Exercício em Casa",
+    "Fã de Reality",
+    "Fast & Fit Brasil",
+    "FitDance",
+    "Frame Certo",
+    "Free Fire Esports Brasil #FREEFIRE",
+    "Free Fire Esports Official",
+    "FUNK TV OFICIAL",
+    "Futebol Freestyle TV",
+    "Futebol Máximo",
+    "G4 Business",
+    "Garena Free Fire Brasil",
+    "Garena Free Fire Global",
+    "Garena Free Fire LATAM",
+    "Garnier Brasil",
+    "Instituto Beleza Natural",
+    "Interativo Humor",
+    "JOKES STAND UP COMEDY",
+    "LINK TV",
+    "LOUD SNICKERS FREE FIRE",
+    "Mania de Corrida",
+    "Manual da Corrida",
+    "Max Titanium",
+    "Memes BR",
+    "Mercado Bitcoin",
+    "Mete Brasil",
+    "Minecraft",
+    "Minecraft: Story Mode | The Netflix Archive",
+    "Modão Sertanejo",
+    "MTV Brasil",
+    "Noticias Agricolas - Oficial",
+    "O Brasil Que Deu Certo",
+    "O EMPREENDEDOR",
+    "OWTV",
+    "PAGODE RESTAURA",
+    "Paracatu Rural - Canal do Agronegócio ™",
+    "Passo a Passo Empreendedor",
+    "PBR BRAZIL",
+    "Pérolas brasileiras",
+    "PGL Counter-Strike Highlights",
+    "Porta dos Fundos",
+    "Prána Yoga",
+    "Rádio Modão Sertanejo 100% Caipira  Araputanga -MT",
+    "React Brasil",
+    "REACT TORCEDORES FC",
+    "Receitas Cook Top Brasil",
+    "Rodeio AO VIVO TV",
+    "Samba e Pagode ao Vivo",
+    "Sentimento Tricolor",
+    "Sertanejo 2020",
+    "Shark Tank Brasil",
+    "STEAL THE LOOK",
+    "Super Maquiagem Brasil",
+    "SuperVerso Brasil",
+    "Táticas de Futebol",
+    "TLC Brasil",
+    "TopInvest Educação Financeira",
+    "Torcedores da Depressão",
+    "TRAP 4 GIRL",
+    "Treino Certo",
+    "Treinos e Rodeios",
+    "TV Rubro Negra Reacts",
+    "Várzea ao Vivo",
+    "Vida De Freestyle",
+    "Virou Festa",
+    "Vogue Brasil",
+    "WebTVBrasileira",
+    "Yangfit Brasil",
+    "ACR RODEIO EM TOUROS",
+    "CriptoBR",
+    "FREE FIRE NOTÍCIAS",
+    "TotalPass Brasil",
+    "Smart Fit",
+  ].map((n) => n.toLowerCase().trim())
+);
+
+/** Heuristics for organizations/brands/leagues/auto-generated channels not yet in the denylist above. */
+const ORG_NAME_PATTERNS: RegExp[] = [
+  /-\s*topic$/i,
+  /\boficial\b/i,
+  /\bofficial\b/i,
+  /™|®/,
+  /\b(esl|pgl|blast|dreamhack|iem)\b/i,
+  /\b(garena|riot games|netflix)\b/i,
+  /not[ií]cias?\b/i,
+];
+
+function isLikelyOrganization(title: string): boolean {
+  const t = title.trim();
+  if (ORG_NAME_DENYLIST.has(t.toLowerCase())) return true;
+  return ORG_NAME_PATTERNS.some((re) => re.test(t));
+}
+
 interface QueryTarget {
   nicheIndex: number;
   subNicheIndex: number;
@@ -104,6 +226,7 @@ async function main() {
         .filter((c) => c.subscriberCount >= MIN_SUBSCRIBERS)
         .filter((c) => !existingChannelIds.has(c.channelId))
         .filter((c) => !existingNames.has(c.title.toLowerCase()))
+        .filter((c) => !isLikelyOrganization(c.title))
         .sort((a, b) => b.subscriberCount - a.subscriberCount)
         .slice(0, MAX_PER_SUB_NICHE);
 
