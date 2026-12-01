@@ -169,7 +169,7 @@ export const reachScale = (total: number) => {
    (REACH_SCALE_MAX each) never touch — they just end up as big as they can
    get without crowding each other. Tune this single number to open/close
    the gap. */
-export const BUBBLE_FILL = 0.48;
+export const BUBBLE_FILL = 0.58;
 const ESC_MAP: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
 const strip = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -242,6 +242,16 @@ export function setRealInfluencers(list: RealInfluencerInput[]) {
   for (const arr of next.values()) arr.sort((a, b) => b.totalReach - a.totalReach);
   realByCell = next;
   infs.clear();
+}
+
+/* The real influencers for a given sub-niche, already sorted by reach
+   (biggest first). Used to render only real people on the map, instead of
+   scanning the endless procedurally generated grid. */
+export function realInfluencersInCell(ni: number, si: number): Influencer[] {
+  const count = realByCell.get(ni + '.' + si)?.length ?? 0;
+  const list: Influencer[] = [];
+  for (let i = 0; i < count; i++) list.push(inf(ni, si, i));
+  return list;
 }
 
 const initials = (name: string) => {

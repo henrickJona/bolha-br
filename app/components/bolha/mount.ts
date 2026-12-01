@@ -1,7 +1,7 @@
 /* Imperative logic for the bubble map: scene, camera, canvas, panels and events.
    Ported 1:1 from the prototype in prototype/index.html, wrapped in a mount
    function that returns a cleanup (for React's useEffect). */
-import { NI, NEWS as ALL_NEWS, TYC, PC, D, RY, H, fmt, esc, ago, wpos, spiral, indexOf, inf, infsCount, setRealInfluencers, reachScale, BUBBLE_FILL, type Influencer, type NewsItem, type RealInfluencerInput } from './data';
+import { NI, NEWS as ALL_NEWS, TYC, PC, H, fmt, esc, ago, wpos, spiral, inf, infsCount, realInfluencersInCell, setRealInfluencers, reachScale, BUBBLE_FILL, type Influencer, type NewsItem, type RealInfluencerInput } from './data';
 import { ST, PREV, NOW, pub, isF, pk, keyLabel, followsNews, save } from './state';
 
 type Scene = { t: 'root' } | { t: 'niche'; ni: number } | { t: 'sub'; ni: number; si: number };
@@ -60,9 +60,15 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
       const ni = scene.ni;
       return N.s.map((S, i) => {
         const [x, y] = wpos(...spiral(i));
-        const top = inf(ni, i, 0);
-        return { i, x, y, label: S[0], sub: 'Maior: ' + top.name + ' · ' + fmt(top.total), c: N.c, tint: i };
+        const reals = realInfluencersInCell(ni, i);
+        const sub = reals.length ? 'Maior: ' + reals[0].name + ' · ' + fmt(reals[0].total) : 'Ainda sem gente real aqui';
+        return { i, x, y, label: S[0], sub, c: N.c, tint: i };
       });
+    }
+    if (scene.t === 'sub') {
+      return realInfluencersInCell(scene.ni, scene.si).map((c) => ({
+        i: c.i, x: c.x, y: c.y, label: c.name, sub: fmt(c.total) + ' · ' + c.tier, c: c.N.c, tint: 0,
+      }));
     }
     return [];
   }
@@ -127,17 +133,6 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
     return [LX + ux(px - LX, (AR - AL) / 2), LY + ux(py - LY, AB / 2)];
   }
   const toW = (px: number, py: number): [number, number] => linW(...unfish(px, py));
-  function nearestCell(x: number, y: number): [number, number] {
-    const r0 = Math.round(y / RY), q0 = Math.round(x - r0 / 2);
-    let b: [number, number] = [q0, r0], bd = 1e9;
-    for (let dr = -1; dr <= 1; dr++) {
-      for (let dq = -1; dq <= 1; dq++) {
-        const [wx, wy] = wpos(q0 + dq, r0 + dr), d = Math.hypot(wx - x, wy - y);
-        if (d < bd) { bd = d; b = [q0 + dq, r0 + dr]; }
-      }
-    }
-    return b;
-  }
   function nearestItem(x: number, y: number): MapItem | null {
     let b: MapItem | null = null, bd = 1e9;
     for (const it of items()) {
@@ -145,10 +140,6 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
       if (d < bd) { bd = d; b = it; }
     }
     return b;
-  }
-  function subInf(q: number, r: number): Influencer {
-    const s = scene as Extract<Scene, { t: 'sub' }>;
-    return inf(s.ni, s.si, indexOf(q, r));
   }
 
   function bubble(sx: number, sy: number, rad: number, col: string, alpha: number, tint: number) {
@@ -263,52 +254,46 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
       }
     } else {
       const s = scene;
-      const hwx = ((AR - AL) / 2 + 1.4 * M()) / z, hwy = (AB / 2 + 1.4 * M()) / z;
-      const x0 = cam.x - hwx, x1 = cam.x + hwx, y0b = cam.y - hwy, y1 = cam.y + hwy;
-      const [cq, cr] = nearestCell(cam.x, cam.y);
-      if (lv === 4) fc = subInf(cq, cr);
+      const nearest = nearestItem(cam.x, cam.y);
+      if (lv === 4 && nearest) fc = inf(s.ni, s.si, nearest.i);
       const ment = new Set(NEWS.filter((n) => n.ni === s.ni && n.si === s.si).flatMap((n) => n.who));
-      for (let r = Math.floor(y0b / RY) - 1; r <= Math.ceil(y1 / RY) + 1; r++) {
-        for (let q = Math.floor(x0 - r / 2) - 1; q <= Math.ceil(x1 - r / 2) + 1; q++) {
-          const [wx, wy] = wpos(q, r);
-          const [sx, sy, sz, t] = fish(...toS(wx, wy));
-          if (t > tmax) continue;
-          const c = subInf(q, r);
-          const rad = z * 0.47 * sz * reachScale(c.total) * BUBBLE_FILL;
-          if (rad < 0.6 || sx < -rad || sy < -rad || sx > W + rad || sy > Hh + rad) continue;
-          const fade = Math.min(1, Math.max(0, (sz - 0.04) / 0.22)) * SA;
-          bubble(sx, sy, rad, c.N.c, fade, 0);
-          if (c === fc) {
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = '#fff';
-            ctx.stroke();
-          } else if (isF(pk(c))) {
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = '#fff';
-            ctx.stroke();
-          }
-          ctx.fillStyle = '#05070a';
-          if (rad > 46) {
-            ctx.font = `800 ${Math.min(rad * 0.4, 60)}px Sora,sans-serif`;
-            ctx.fillText(c.ini, sx, sy - rad * 0.2);
-            ctx.font = `600 ${Math.min(Math.max(rad * 0.13, 10), 20)}px Sora,sans-serif`;
-            ctx.fillText(c.name, sx, sy + rad * 0.26, rad * 1.7);
-            ctx.font = `400 ${Math.min(Math.max(rad * 0.11, 9), 16)}px Sora,sans-serif`;
-            ctx.fillText(fmt(c.total) + ' · ' + c.tier, sx, sy + rad * 0.48, rad * 1.45);
-          } else if (rad > 9) {
-            ctx.font = `800 ${rad * 0.62}px Sora,sans-serif`;
-            ctx.fillText(c.ini, sx, sy + 1);
-          }
-          if (ment.has(c.i) && rad > 10) {
-            const br = Math.max(6, Math.min(14, rad * 0.13)), bx = sx + rad * 0.7, by = sy - rad * 0.7;
-            ctx.beginPath();
-            ctx.arc(bx, by, br, 0, 6.2832);
-            ctx.fillStyle = '#ff3b30';
-            ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = '#05070a';
-            ctx.stroke();
-          }
+      for (const c of realInfluencersInCell(s.ni, s.si)) {
+        const [sx, sy, sz, t] = fish(...toS(c.x, c.y));
+        if (t > tmax) continue;
+        const rad = z * 0.47 * sz * reachScale(c.total) * BUBBLE_FILL;
+        if (rad < 0.6 || sx < -rad || sy < -rad || sx > W + rad || sy > Hh + rad) continue;
+        const fade = Math.min(1, Math.max(0, (sz - 0.04) / 0.22)) * SA;
+        bubble(sx, sy, rad, c.N.c, fade, 0);
+        if (c === fc) {
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#fff';
+          ctx.stroke();
+        } else if (isF(pk(c))) {
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#fff';
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#05070a';
+        if (rad > 46) {
+          ctx.font = `800 ${Math.min(rad * 0.4, 60)}px Sora,sans-serif`;
+          ctx.fillText(c.ini, sx, sy - rad * 0.2);
+          ctx.font = `600 ${Math.min(Math.max(rad * 0.13, 10), 20)}px Sora,sans-serif`;
+          ctx.fillText(c.name, sx, sy + rad * 0.26, rad * 1.7);
+          ctx.font = `400 ${Math.min(Math.max(rad * 0.11, 9), 16)}px Sora,sans-serif`;
+          ctx.fillText(fmt(c.total) + ' · ' + c.tier, sx, sy + rad * 0.48, rad * 1.45);
+        } else if (rad > 9) {
+          ctx.font = `800 ${rad * 0.62}px Sora,sans-serif`;
+          ctx.fillText(c.ini, sx, sy + 1);
+        }
+        if (ment.has(c.i) && rad > 10) {
+          const br = Math.max(6, Math.min(14, rad * 0.13)), bx = sx + rad * 0.7, by = sy - rad * 0.7;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, 6.2832);
+          ctx.fillStyle = '#ff3b30';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#05070a';
+          ctx.stroke();
         }
       }
     }
@@ -334,7 +319,7 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
     }
     const mine = NEWS.filter((n) => n.ni === c.ni && n.si === c.si && n.who.includes(c.i));
     const mx = Math.max(...c.nets.map((n) => n.v));
-    const nb = D.map(([dq, dr]) => subInf(c.q + dq, c.r + dr)).sort((a, b) => b.total - a.total).slice(0, 3);
+    const nb = realInfluencersInCell(c.ni, c.si).filter((n) => n.i !== c.i).sort((a, b) => b.total - a.total).slice(0, 3);
     cardEl.innerHTML = `<div class="hd"><div class="av" style="background:${c.N.c}">${esc(c.ini)}</div><div><h2>${esc(c.name)}</h2><p>${esc(c.handle)} · ${esc(c.city)}</p></div></div>
     <div class="nact" style="margin:12px 0 0"><button class="btn${isF(pk(c)) ? ' ghost' : ''}" data-fp="1">${isF(pk(c)) ? '✓ Seguindo' : '+ Seguir'}</button><button class="btn ghost" data-sp="1">Compartilhar</button></div>
     <div class="tags"><span style="color:${c.N.c}">${esc(c.N.n)}</span><span>${esc(c.S[0])}</span><span>${c.tier}</span><span>#${c.i + 1} da bolha</span></div>
@@ -797,18 +782,12 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
   }
   function snap() {
     if (busy || pts.size) return;
-    if (scene.t === 'sub') {
-      const [q, r] = nearestCell(cam.x, cam.y);
-      const [x, y] = wpos(q, r);
-      fly(x, y, cam.z, 380);
-    } else {
-      const it = nearestItem(cam.x, cam.y);
-      if (it) fly(it.x, it.y, cam.z, 380);
-    }
+    const it = nearestItem(cam.x, cam.y);
+    if (it) fly(it.x, it.y, cam.z, 380);
   }
   function clampCam() {
-    if (scene.t === 'sub') return;
     const it = items();
+    if (!it.length) return;
     const xs = it.map((i) => i.x), ys = it.map((i) => i.y);
     cam.x = Math.min(Math.max(...xs) + 0.3, Math.max(Math.min(...xs) - 0.3, cam.x));
     cam.y = Math.min(Math.max(...ys) + 0.3, Math.max(Math.min(...ys) - 0.3, cam.y));
@@ -958,14 +937,14 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
     if (moved < 6 && pts.size === 0) {
       const [wx, wy] = toW(e.clientX, e.clientY);
       hideHint();
-      if (scene.t === 'sub') {
-        const [q, r] = nearestCell(wx, wy);
-        const [x, y] = wpos(q, r);
-        const d = zDef();
-        fly(x, y, Math.max(cam.z, d * 2.75), 650);
-      } else {
-        const it = nearestItem(wx, wy);
-        if (it && Math.hypot(it.x - wx, it.y - wy) < 0.6) enter(it);
+      const it = nearestItem(wx, wy);
+      if (it && Math.hypot(it.x - wx, it.y - wy) < 0.6) {
+        if (scene.t === 'sub') {
+          const d = zDef();
+          fly(it.x, it.y, Math.max(cam.z, d * 2.75), 650);
+        } else {
+          enter(it);
+        }
       }
     }
   }
