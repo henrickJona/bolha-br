@@ -12,6 +12,9 @@ export default async function BolhaMapaWithData() {
       why: true,
       tier: true,
       totalReach: true,
+      imageUrl: true,
+      imageCredit: true,
+      imageSourceUrl: true,
       networks: { select: { platform: true, followers: true } },
       subNiche: { select: { slug: true, niche: { select: { slug: true } } } },
     },
@@ -27,6 +30,9 @@ export default async function BolhaMapaWithData() {
     tier: row.tier,
     totalReach: row.totalReach,
     networks: row.networks,
+    imageUrl: row.imageUrl,
+    imageCredit: row.imageCredit,
+    imageSourceUrl: row.imageSourceUrl,
   }));
 
   return <BolhaMapa realInfluencers={realInfluencers} />;

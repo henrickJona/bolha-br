@@ -142,6 +142,54 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
     return b;
   }
 
+  /* Real photos (Wikimedia Commons, free-licensed) are drawn clipped to the
+     bubble circle once loaded. Loading is async, so the colored bubble +
+     initials stay as the fallback until the image is ready. */
+  const imgCache = new Map<string, HTMLImageElement>();
+  function getImage(url: string): HTMLImageElement {
+    let img = imgCache.get(url);
+    if (!img) {
+      img = new Image();
+      img.onload = () => {
+        dirty = true;
+      };
+      img.src = url;
+      imgCache.set(url, img);
+    }
+    return img;
+  }
+  function bubbleImage(sx: number, sy: number, rad: number, url: string): boolean {
+    const img = getImage(url);
+    if (!img.complete || !img.naturalWidth) return false;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(sx, sy, rad, 0, 6.2832);
+    ctx.closePath();
+    ctx.clip();
+    const scale = Math.max((rad * 2) / img.naturalWidth, (rad * 2) / img.naturalHeight);
+    const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+    ctx.drawImage(img, sx - dw / 2, sy - dh / 2, dw, dh);
+    const g = ctx.createRadialGradient(sx - rad * 0.35, sy - rad * 0.4, rad * 0.1, sx, sy, rad);
+    g.addColorStop(0, 'rgba(255,255,255,.16)');
+    g.addColorStop(1, 'rgba(0,0,0,.3)');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+    return true;
+  }
+  function bubbleCaptionShade(sx: number, sy: number, rad: number) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(sx, sy, rad, 0, 6.2832);
+    ctx.closePath();
+    ctx.clip();
+    const g = ctx.createLinearGradient(sx, sy - rad * 0.15, sx, sy + rad);
+    g.addColorStop(0, 'rgba(5,7,10,0)');
+    g.addColorStop(1, 'rgba(5,7,10,.82)');
+    ctx.fillStyle = g;
+    ctx.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
+    ctx.restore();
+  }
   function bubble(sx: number, sy: number, rad: number, col: string, alpha: number, tint: number) {
     ctx.globalAlpha = alpha;
     ctx.beginPath();
@@ -264,24 +312,35 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
         if (rad < 0.6 || sx < -rad || sy < -rad || sx > W + rad || sy > Hh + rad) continue;
         const fade = Math.min(1, Math.max(0, (sz - 0.04) / 0.22)) * SA;
         bubble(sx, sy, rad, c.N.c, fade, 0);
+        const hasPhoto = !!c.imageUrl && bubbleImage(sx, sy, rad, c.imageUrl);
         if (c === fc) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, 6.2832);
           ctx.lineWidth = 4;
           ctx.strokeStyle = '#fff';
           ctx.stroke();
         } else if (isF(pk(c))) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, 6.2832);
           ctx.lineWidth = 2.5;
           ctx.strokeStyle = '#fff';
           ctx.stroke();
         }
-        ctx.fillStyle = '#05070a';
         if (rad > 46) {
-          ctx.font = `800 ${Math.min(rad * 0.4, 60)}px Sora,sans-serif`;
-          ctx.fillText(c.ini, sx, sy - rad * 0.2);
+          if (hasPhoto) {
+            bubbleCaptionShade(sx, sy, rad);
+          } else {
+            ctx.fillStyle = '#05070a';
+            ctx.font = `800 ${Math.min(rad * 0.4, 60)}px Sora,sans-serif`;
+            ctx.fillText(c.ini, sx, sy - rad * 0.2);
+          }
+          ctx.fillStyle = hasPhoto ? '#fff' : '#05070a';
           ctx.font = `600 ${Math.min(Math.max(rad * 0.13, 10), 20)}px Sora,sans-serif`;
           ctx.fillText(c.name, sx, sy + rad * 0.26, rad * 1.7);
           ctx.font = `400 ${Math.min(Math.max(rad * 0.11, 9), 16)}px Sora,sans-serif`;
           ctx.fillText(fmt(c.total) + ' · ' + c.tier, sx, sy + rad * 0.48, rad * 1.45);
-        } else if (rad > 9) {
+        } else if (rad > 9 && !hasPhoto) {
+          ctx.fillStyle = '#05070a';
           ctx.font = `800 ${rad * 0.62}px Sora,sans-serif`;
           ctx.fillText(c.ini, sx, sy + 1);
         }
@@ -320,7 +379,13 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => v
     const mine = NEWS.filter((n) => n.ni === c.ni && n.si === c.si && n.who.includes(c.i));
     const mx = Math.max(...c.nets.map((n) => n.v));
     const nb = realInfluencersInCell(c.ni, c.si).filter((n) => n.i !== c.i).sort((a, b) => b.total - a.total).slice(0, 3);
-    cardEl.innerHTML = `<div class="hd"><div class="av" style="background:${c.N.c}">${esc(c.ini)}</div><div><h2>${esc(c.name)}</h2><p>${esc(c.handle)} · ${esc(c.city)}</p></div></div>
+    const av = c.imageUrl
+      ? `<div class="av" style="background-image:url('${esc(c.imageUrl)}');background-size:cover;background-position:center"></div>`
+      : `<div class="av" style="background:${c.N.c}">${esc(c.ini)}</div>`;
+    const credit = c.imageUrl && c.imageCredit
+      ? `<a class="credit" href="${esc(c.imageSourceUrl ?? '#')}" target="_blank" rel="noopener">Foto: ${esc(c.imageCredit)}</a>`
+      : '';
+    cardEl.innerHTML = `<div class="hd">${av}<div><h2>${esc(c.name)}</h2><p>${esc(c.handle)} · ${esc(c.city)}</p>${credit}</div></div>
     <div class="nact" style="margin:12px 0 0"><button class="btn${isF(pk(c)) ? ' ghost' : ''}" data-fp="1">${isF(pk(c)) ? '✓ Seguindo' : '+ Seguir'}</button><button class="btn ghost" data-sp="1">Compartilhar</button></div>
     <div class="tags"><span style="color:${c.N.c}">${esc(c.N.n)}</span><span>${esc(c.S[0])}</span><span>${c.tier}</span><span>#${c.i + 1} da bolha</span></div>
     <div class="why"><small>Por que ficou famoso</small><p>${esc(c.why)}</p></div>

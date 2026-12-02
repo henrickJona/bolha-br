@@ -34,6 +34,8 @@ button:focus-visible { outline: 2px solid #2fd27a; outline-offset: 2px; }
 .av { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 22px; color: #05070a; }
 .hd h2 { margin: 0; font-size: 20px; line-height: 1.15; }
 .hd p { margin: 2px 0 0; color: var(--mut); font-size: 13px; }
+.credit { display: block; margin: 4px 0 0; color: var(--mut); font-size: 11px; text-decoration: none; }
+.credit:hover { text-decoration: underline; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
 .tags span { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 12px; background: rgba(255, 255, 255, .08); }
 .why { background: rgba(255, 255, 255, .05); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }

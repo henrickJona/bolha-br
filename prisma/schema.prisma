@@ -44,6 +44,10 @@ model Influencer {
   tier       String
   totalReach Int                 @default(0)
   engagement Float               @default(0)
+  imageUrl         String?
+  imageCredit      String?
+  imageSourceUrl   String?
+  wikipediaCheckedAt DateTime?
   networks   InfluencerNetwork[]
   newsLinks  NewsInfluencer[]
   createdAt  DateTime            @default(now())

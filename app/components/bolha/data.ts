@@ -41,6 +41,9 @@ export interface Influencer {
   total: number;
   tier: string;
   eng: string;
+  imageUrl: string | null;
+  imageCredit: string | null;
+  imageSourceUrl: string | null;
 }
 
 export const NI: Niche[] = [
@@ -220,6 +223,9 @@ export interface RealInfluencerInput {
   tier: string;
   totalReach: number;
   networks: { platform: string; followers: number }[];
+  imageUrl: string | null;
+  imageCredit: string | null;
+  imageSourceUrl: string | null;
 }
 
 const slugify = (s: string) =>
@@ -283,6 +289,9 @@ export function inf(ni: number, si: number, i: number): Influencer {
       tier: real.tier,
       eng: '—',
       isReal: true,
+      imageUrl: real.imageUrl,
+      imageCredit: real.imageCredit,
+      imageSourceUrl: real.imageSourceUrl,
     };
     infs.set(k, c);
     return c;
@@ -305,6 +314,9 @@ export function inf(ni: number, si: number, i: number): Influencer {
     tier: total >= 5e6 ? 'Mega' : total >= 1e6 ? 'Macro' : total >= 1e5 ? 'Médio' : 'Micro',
     eng: (1.4 + Math.min(6, Math.log10(1 + i)) * 1.1 + R(12) * 2).toFixed(1).replace('.', ','),
     isReal: false,
+    imageUrl: null,
+    imageCredit: null,
+    imageSourceUrl: null,
   };
   infs.set(k, c);
   return c;
