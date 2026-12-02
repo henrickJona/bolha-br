@@ -534,7 +534,7 @@ export function mountBolha(
     const [wn, ws] = weekly();
     const W0 = NI[wn], top = inf(wn, ws, 0);
     h += `<div class="sec"><h4>Bolha da semana</h4><div class="wk" style="background:${W0.c}"><small>${esc(W0.n)}</small><h5>${esc(W0.s[ws][0])}</h5><p>${ST.visited.includes('s' + wn + '.' + ws) ? 'Você já passou por aqui' : 'Você nunca entrou aqui'} · maior: ${esc(top.name)}, ${fmt(top.total)}</p><button class="btn" data-sub="${wn}.${ws}">Explorar</button></div></div>`;
-    const tot = NI.length * 5, vis = ST.visited.length;
+    const tot = NI.reduce((a, N) => a + 1 + N.s.length, 0), vis = ST.visited.length;
     h += `<div class="sec"><h4>Seu passaporte</h4><p>Você explorou <b>${vis} de ${tot}</b> bolhas.</p><div class="prog"><i style="width:${(vis / tot) * 100}%"></i></div>
     <div class="pass">${NI.map((N, ni) => `<span title="${esc(N.n)}"><i style="${ST.visited.includes('n' + ni) ? 'background:' + N.c : ''}"></i>${N.s.map((_, si) => `<i style="height:6px;${ST.visited.includes('s' + ni + '.' + si) ? 'background:' + N.c : ''}"></i>`).join('')}</span>`).join('')}</div></div>`;
     h += `<div class="sec"><h4>Leve para outros aparelhos</h4><p>Por enquanto tudo fica salvo neste navegador. Com uma conta, você recebe avisos no celular e não perde nada ao trocar de aparelho.</p><button class="btn" disabled>Entrar com Google · no site real</button></div>`;

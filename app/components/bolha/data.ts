@@ -71,7 +71,8 @@ export const NI: Niche[] = [
     ['Free Fire', ['Lives de Free Fire com milhares de pessoas ao vivo', 'Jogadas impossíveis que viraram cortes']],
     ['Minecraft', ['Série de sobrevivência com capítulos semanais', 'Construiu uma cidade brasileira inteira no jogo']],
     ['Terror', ['Reações exageradas jogando terror', 'Gameplay de terror com narração engraçada']],
-    ['Counter-Strike', ['Ex-pro player que virou narrador de CS', 'Clutches impossíveis que viraram cortes']] ] },
+    ['Counter-Strike', ['Ex-pro player que virou narrador de CS', 'Clutches impossíveis que viraram cortes']],
+    ['LoL', ['Ex-pro player que virou streamer de League of Legends', 'Live de ranked que vira corte viral']] ] },
   { n: 'Finanças', c: '#00d1b2', p: ['YouTube', 'Instagram', 'X'], s: [
     ['Investimentos', ['Explicou investimentos com linguagem de bar', 'Carteira pública acompanhada pelos seguidores']],
     ['Dívidas', ['Mostrou como saiu das dívidas', 'Planilhas simples de orçamento para família']],
