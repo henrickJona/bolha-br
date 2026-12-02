@@ -1,6 +1,6 @@
 import BolhaMapa from "./BolhaMapa";
 import { getDb } from "../lib/db";
-import type { RealInfluencerInput } from "./bolha/data";
+import type { RealInfluencerInput, RealNewsInput } from "./bolha/data";
 
 export default async function BolhaMapaWithData() {
   const db = getDb();
@@ -35,5 +35,30 @@ export default async function BolhaMapaWithData() {
     imageSourceUrl: row.imageSourceUrl,
   }));
 
-  return <BolhaMapa realInfluencers={realInfluencers} />;
+  const newsRows = await db.newsItem.findMany({
+    select: {
+      type: true,
+      title: true,
+      body: true,
+      publishedAt: true,
+      sources: { select: { name: true } },
+      influencers: { select: { influencer: { select: { handle: true } } } },
+      subNiche: { select: { slug: true, niche: { select: { slug: true } } } },
+    },
+    orderBy: { publishedAt: "desc" },
+  });
+
+  const now = Date.now();
+  const realNews: RealNewsInput[] = newsRows.map((row) => ({
+    nicheSlug: row.subNiche.niche.slug,
+    subNicheSlug: row.subNiche.slug,
+    type: row.type,
+    title: row.title,
+    body: row.body,
+    minutesAgo: Math.max(0, Math.round((now - row.publishedAt.getTime()) / 60000)),
+    sources: row.sources.map((s) => s.name),
+    influencerHandles: row.influencers.map((i) => i.influencer.handle),
+  }));
+
+  return <BolhaMapa realInfluencers={realInfluencers} realNews={realNews} />;
 }

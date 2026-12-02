@@ -126,7 +126,7 @@ export const NEWS: NewsItem[] = [
   { ni: 9, si: 3, ty: 'Polêmica', m: 220, title: 'Análise de {a} sobre a arbitragem divide torcidas', body: 'O vídeo virou assunto no X.', src: ['X', 'YouTube'], who: [1] },
 ];
 
-export const TYC: Record<string, string> = { 'Ao vivo': '#ff5a4f', Anúncio: '#ffd23f', Polêmica: '#ff8a3d', Trend: '#3db8ff', Viral: '#b07cff', Collab: '#2fd27a', Lançamento: '#7ee081', Desafio: '#00d1b2', Alerta: '#ff5a4f' };
+export const TYC: Record<string, string> = { 'Ao vivo': '#ff5a4f', Anúncio: '#ffd23f', Polêmica: '#ff8a3d', Trend: '#3db8ff', Viral: '#b07cff', Collab: '#2fd27a', Lançamento: '#7ee081', Desafio: '#00d1b2', Alerta: '#ff5a4f', Notícia: '#9aa4b2' };
 export const PC: Record<string, string> = { Instagram: '#e1306c', TikTok: '#69c9d0', YouTube: '#ff3b30', X: '#c9ced4', Twitch: '#9146ff' };
 
 export const ago = (m: number) => (m < 60 ? `há ${m} min` : `há ${Math.round(m / 60)} h`);
@@ -258,6 +258,38 @@ export function realInfluencersInCell(ni: number, si: number): Influencer[] {
   const list: Influencer[] = [];
   for (let i = 0; i < count; i++) list.push(inf(ni, si, i));
   return list;
+}
+
+/* Real news (collected from Google News + confirmed by 2+ sources, see
+   scripts/collect-news.ts) references influencers by handle rather than by
+   their position in the bubble spiral, since that position isn't known
+   until setRealInfluencers() has run. Call resolveRealNews() after that. */
+export interface RealNewsInput {
+  nicheSlug: string;
+  subNicheSlug: string;
+  type: string;
+  title: string;
+  body: string;
+  minutesAgo: number;
+  sources: string[];
+  influencerHandles: string[];
+}
+
+export function resolveRealNews(list: RealNewsInput[]): NewsItem[] {
+  const result: NewsItem[] = [];
+  for (const item of list) {
+    const ni = NI.findIndex((N) => slugify(N.n) === item.nicheSlug);
+    if (ni < 0) continue;
+    const si = NI[ni].s.findIndex((S) => slugify(S[0]) === item.subNicheSlug);
+    if (si < 0) continue;
+    const cell = realInfluencersInCell(ni, si);
+    const who = item.influencerHandles
+      .map((h) => cell.findIndex((c) => c.handle === '@' + h))
+      .filter((i) => i >= 0);
+    if (!who.length) continue;
+    result.push({ ni, si, ty: item.type, m: item.minutesAgo, title: item.title, body: item.body, src: item.sources, who });
+  }
+  return result;
 }
 
 const initials = (name: string) => {

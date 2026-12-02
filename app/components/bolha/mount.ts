@@ -1,7 +1,7 @@
 /* Imperative logic for the bubble map: scene, camera, canvas, panels and events.
    Ported 1:1 from the prototype in prototype/index.html, wrapped in a mount
    function that returns a cleanup (for React's useEffect). */
-import { NI, NEWS as ALL_NEWS, TYC, PC, H, fmt, esc, ago, wpos, spiral, inf, infsCount, realInfluencersInCell, setRealInfluencers, reachScale, BUBBLE_FILL, type Influencer, type NewsItem, type RealInfluencerInput } from './data';
+import { NI, NEWS as ALL_NEWS, TYC, PC, H, fmt, esc, ago, wpos, spiral, inf, infsCount, realInfluencersInCell, setRealInfluencers, resolveRealNews, reachScale, BUBBLE_FILL, type Influencer, type NewsItem, type RealInfluencerInput, type RealNewsInput } from './data';
 import { ST, PREV, NOW, pub, isF, pk, keyLabel, followsNews, save } from './state';
 
 type Scene = { t: 'root' } | { t: 'niche'; ni: number } | { t: 'sub'; ni: number; si: number };
@@ -11,12 +11,16 @@ interface RisingItem { c: Influencer; g: number; mv?: number | 'nw' }
 interface Bet { id: string; ni: number; si: number; who: number[]; q: () => string; o: () => string[]; base: number[]; n: number; end: string }
 interface AlertItem { t: number; k?: number; txt: string; m: number; bet?: 1 }
 
-export function mountBolha(realInfluencers: RealInfluencerInput[] = []): () => void {
+export function mountBolha(realInfluencers: RealInfluencerInput[] = [], realNews: RealNewsInput[] = []): () => void {
   let stopped = false;
   setRealInfluencers(realInfluencers);
-  /* Sample news/stats are fictional; never let them attribute invented facts
-     (headlines, growth %) to a real influencer. */
-  const NEWS = ALL_NEWS.filter((n) => !n.who.some((i) => inf(n.ni, n.si, i).isReal));
+  /* Sample news are fictional; never let them attribute invented facts
+     (headlines, growth %) to a real influencer. Real, source-confirmed news
+     (scripts/collect-news.ts) is mixed in on top. */
+  const NEWS = [
+    ...ALL_NEWS.filter((n) => !n.who.some((i) => inf(n.ni, n.si, i).isReal)),
+    ...resolveRealNews(realNews),
+  ];
 
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   const ctx = cv.getContext('2d') as CanvasRenderingContext2D;

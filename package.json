@@ -12,7 +12,8 @@
     "db:seed": "dotenv -c -- prisma db seed",
     "db:studio": "dotenv -c -- prisma studio",
     "collect:youtube": "dotenv -c -- tsx scripts/collect-youtube.ts",
-    "collect:wikipedia": "dotenv -c -- tsx scripts/collect-wikipedia-images.ts"
+    "collect:wikipedia": "dotenv -c -- tsx scripts/collect-wikipedia-images.ts",
+    "collect:news": "dotenv -c -- tsx scripts/collect-news.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
