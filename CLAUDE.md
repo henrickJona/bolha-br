@@ -28,7 +28,7 @@ Todos os dados do protótipo são fictícios (nomes gerados). Nunca atribuir not
 
 - Fundo preto de relógio, uma cor viva por nicho, fonte Sora.
 - **Não usar borda lateral colorida (border-left de destaque) em cards**: o usuário acha com cara de "gerado por IA".
-- Sem fotos de pessoas reais por enquanto (no site real, só imagens com licença livre, ex. Wikimedia Commons, com crédito ao autor).
+- Fotos de pessoas reais: só imagens com licença livre (Wikimedia Commons), com crédito ao autor visível. Já em produção via `scripts/collect-wikipedia-images.ts` (ver detalhes abaixo) — quem não tem foto livre disponível continua com o círculo de iniciais, nunca com foto de outra fonte (ex: avatar do YouTube, que não é licença livre).
 - O usuário prefere conversar em português e costuma pedir "me diga o que entendeu" antes de mudanças grandes.
 
 ## Convenções de código
@@ -40,12 +40,12 @@ Todos os dados do protótipo são fictícios (nomes gerados). Nunca atribuir not
 - **Stack**: Next.js (App Router) + TypeScript, deploy na Vercel conectada ao GitHub (push = deploy).
 - **Etapa 1**: portar o protótipo para Next.js com os dados de exemplo. Sem variáveis de ambiente.
 - **Etapa 2, dados reais**: banco Postgres (Supabase ou Neon, já em uso), coletores periódicos de fontes e IA (Claude API) para agrupar e resumir notícias por bolha. Regra: só publicar notícia confirmada por pelo menos 2 fontes.
-  - **Objetivo do coletor de notícias (ainda não construído)**: não é só mostrar o canal/perfil da pessoa — é fazer quem tá de fora entender a situação atual entre as bolhas (ex: "Toguro e o dono da Cimed na novela do contrato de suplementação"). Abordagem combinada, decidida em conversa:
-    1. Pra cada influencer real cadastrado, buscar periodicamente `news.google.com/rss/search?q="Nome"&hl=pt-BR&gl=BR` (Google Notícias, grátis, sem precisar de API key).
-    2. Usar a Claude API pra: (a) juntar títulos que são a mesma história vinda de fontes diferentes (regra das 2+ fontes), (b) resumir em uma frase curta tipo as do protótipo, (c) marcar quais pessoas/bolhas a notícia envolve.
-    3. Salvar como `NewsItem` real (schema já suporta, tabelas `news_items` + `news_influencers`), substituindo a notícia fictícia daquela bolha.
-    4. Rodar num cron (Vercel Schedules).
-  - Esse coletor de notícias foi **adiado de propósito** (ver "Próxima tarefa") — o usuário já topou a abordagem, só falta construir.
+  - **Coletor de notícias (construído, `scripts/collect-news.ts`, `pnpm collect:news`)**: objetivo não é só mostrar o canal/perfil da pessoa — é fazer quem tá de fora entender a situação atual entre as bolhas (ex: "Toguro e o dono da Cimed na novela do contrato de suplementação"). Funcionamento:
+    1. Pra cada influencer real cadastrado, busca `news.google.com/rss/search?q="Nome"&hl=pt-BR&gl=BR` (`app/lib/google-news.ts`, Google Notícias, grátis, sem API key).
+    2. Usa a **Gemini API** (`app/lib/gemini.ts`, nível gratuito — trocado da Claude API original por custo: a Pro do claude.ai não dá acesso à API, que é sempre paga à parte; o Gemini tem tier grátis real pra esse volume) pra: (a) descartar manchetes que só compartilham a palavra/nome por coincidência mas não são sobre a pessoa (ver nota abaixo), (b) juntar as que são a mesma história vinda de fontes diferentes (regra das 2+ fontes, reforçada em código, não só no prompt), (c) resumir em uma frase curta tipo as do protótipo, (d) marcar outras pessoas/bolhas reais que a notícia envolve.
+    3. Salva como `NewsItem` real (`news_items` + `news_influencers`), deduplicado por URL de fonte entre rodadas. É somado à notícia fictícia já existente (nunca substitui silenciosamente; a fictícia que menciona um influencer real já é filtrada à parte, ver `mount.ts`).
+    4. Roda manual por enquanto; automatizar com Vercel Schedules é o próximo passo (ver "Próxima tarefa").
+  - **Cuidado conhecido: nomes curtos/genéricos geram falso positivo.** A busca do Google Notícias é por palavra, não por entidade — pra influencers com nome/apelido curto ou uma palavra comum (ex: "PANTERA", "Waning"), ela traz manchetes completamente sem relação (Pantera Negra da Marvel, um anime chamado "Waning Moon") que não são sobre a pessoa. Isso já aconteceu em produção (ver histórico de commits) e foi corrigido reforçando o prompt da Gemini pra descartar homônimos antes de agrupar — mas vale sempre desconfiar de notícia estranha vinda de alguém com nome genérico e checar a fonte antes de confiar cegamente num resultado novo.
   - Outras fontes pra expandir o catálogo de influencers (ainda fictício manualmente pesquisado, ver abaixo): YouTube Data API (canais e inscritos reais, sem risco de alucinação — provavelmente o próximo coletor a construir, já que pesquisa manual não escala), Twitch Helix API (lives e espectadores, grátis), TikTok Creative Center (sem API oficial, só via raspagem de terceiros), X API (pago por uso, depois).
   - Agendamento: no plano Hobby da Vercel, cron roda no máximo 1x por dia. Para coleta de hora em hora, usar Vercel Pro ou um agendador externo (ex. GitHub Actions chamando uma rota protegida por `CRON_SECRET`).
   - **Catálogo de influencers reais**: a base inicial (ver `prisma/seed.ts`) tinha ~101 pessoas pesquisadas e verificadas manualmente (uma por uma, via busca, cruzando @ e número de seguidores antes de entrar — pesquisa do ChatGPT sem busca ativa errou bastante handle/número, então nunca confiar sem checar). Pesquisa manual não escala pra centenas/milhares, então o coletor automático (`scripts/collect-youtube.ts`, YouTube Data API) já está construído e rodando — busca por categoria/sub-nicho e traz inscritos reais, sem alucinação.
@@ -60,8 +60,8 @@ Ficam em `.env.local` (nunca commitar) e em Vercel → Settings → Environment 
 
 ```
 DATABASE_URL=
-ANTHROPIC_API_KEY=
 YOUTUBE_API_KEY=
+GOOGLE_API_KEY= # Gemini API (ai.google.dev, nível gratuito) — usado pelo coletor de notícias
 TWITCH_CLIENT_ID=
 TWITCH_CLIENT_SECRET=
 CRON_SECRET=
@@ -75,4 +75,6 @@ X_BEARER_TOKEN=
 
 ## Próxima tarefa
 
-Criar o projeto Next.js, colocar o protótipo em `prototype/index.html`, portar o mapa de bolhas para um componente React (canvas) mantendo todo o comportamento acima, subir no GitHub do usuário e fazer o primeiro deploy na Vercel.
+Etapa 1 (portar o protótipo) e os três coletores (YouTube, Wikipedia, notícias) já estão feitos e rodando manualmente. O que falta:
+- Automatizar os coletores com **Vercel Schedules** em vez de rodar `pnpm collect:*` na mão.
+- Catálogo de influencers ainda crescendo (cota do YouTube Data API é de 100 buscas/dia).
