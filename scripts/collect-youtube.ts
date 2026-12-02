@@ -108,6 +108,8 @@ const ORG_NAME_DENYLIST = new Set(
     "TRAP 4 GIRL",
     "Treino Certo",
     "Treinos e Rodeios",
+    "Troom Troom PT",
+    "123 GO! Portuguese",
     "TV Rubro Negra Reacts",
     "Várzea ao Vivo",
     "Vida De Freestyle",
@@ -132,6 +134,8 @@ const ORG_NAME_PATTERNS: RegExp[] = [
   /\b(esl|pgl|blast|dreamhack|iem)\b/i,
   /\b(garena|riot games|netflix)\b/i,
   /not[ií]cias?\b/i,
+  /\btroom troom\b/i,
+  /\b123 go!?\b/i,
 ];
 
 function isLikelyOrganization(title: string): boolean {
