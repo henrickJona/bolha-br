@@ -6,7 +6,7 @@ O protótipo funcional está em `prototype/index.html` (um único arquivo HTML c
 
 ## Navegação (já decidida e aprovada)
 
-- Camadas: **Nichos** (10) → **Sub-nichos** (4 por nicho) → **Influencers** (infinitos, em espiral hexagonal, os maiores no centro e diminuindo para fora) → **Ficha** (zoom máximo).
+- Camadas: **Nichos** (10) → **Sub-nichos** (4 por nicho, exceto Games que tem 5 — LoL foi adicionado depois e não há nada no código que trave esse número em 4, só era o padrão do protótipo) → **Influencers** (infinitos, em espiral hexagonal, os maiores no centro e diminuindo para fora) → **Ficha** (zoom máximo).
 - Entra-se numa camada com zoom ou toque; sai-se com zoom para fora, botão ← , Esc ou o caminho no topo (Bolha BR › Humor › Esquetes).
 - **Olho de peixe só nas bordas da tela**: o miolo é plano e preenche a tela inteira; as bolhas encolhem e somem apenas numa faixa estreita nas bordas. Nada de lente redonda/bola (o usuário rejeitou).
 - Inércia ao arrastar e encaixe de uma bolha no centro ao soltar.
@@ -65,6 +65,17 @@ script pra isso de propósito — é uso esporádico, não precisa de automaçã
 O voto é anônimo (um `voterId` aleatório salvo no localStorage do usuário,
 só pra impedir voto duplicado do mesmo navegador — rota
 `app/api/polls/[id]/vote/route.ts`, primeira API route do projeto).
+
+### Sugestões de influencer e feedback
+
+Botão no cabeçalho (ícone de balão de fala, ao lado do sino) abre um
+formulário (modal, `openFeedbackForm()` em `mount.ts`) com duas abas:
+"Sugerir influencer" (nome + @ /link opcional) e "Feedback" (texto livre).
+Envia pra `app/api/polls`-style route `app/api/suggestions/route.ts`, que
+grava na tabela `Suggestion`. **Sem fila de aprovação nem painel admin** —
+revisar via `pnpm db:studio`, mesmo padrão das enquetes. Sem proteção
+contra spam/abuso ainda (sem captcha, sem rate limit) — aceitável enquanto
+o tráfego for baixo; se crescer, é o primeiro lugar a reforçar.
 
 ## Preferências de design do usuário
 

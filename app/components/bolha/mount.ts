@@ -40,6 +40,7 @@ export function mountBolha(
   const tabsEl = document.getElementById('tabs') as HTMLElement;
   const alertsEl = document.getElementById('alerts') as HTMLElement;
   const bellBtn = document.getElementById('bell') as HTMLButtonElement;
+  const feedbackBtn = document.getElementById('feedback') as HTMLButtonElement;
   const bellNEl = document.getElementById('bellN') as HTMLElement;
   const modalEl = document.getElementById('modal') as HTMLElement;
   const sheetEl = document.getElementById('sheet') as HTMLElement;
@@ -762,6 +763,57 @@ export function mountBolha(
   function onModalClick(e: MouseEvent) {
     if (e.target === modalEl) modalEl.classList.add('off');
   }
+
+  /* suggestions / feedback */
+  function openFeedbackForm() {
+    let type: 'influencer' | 'feedback' = 'influencer';
+    const render = () => {
+      sheetEl.innerHTML = `<div class="sugg">
+      <h3>Sugerir ou dar feedback</h3>
+      <div class="segctl">
+        <button type="button" class="seg${type === 'influencer' ? ' on' : ''}" data-seg="influencer">Sugerir influencer</button>
+        <button type="button" class="seg${type === 'feedback' ? ' on' : ''}" data-seg="feedback">Feedback</button>
+      </div>
+      ${type === 'influencer' ? '<input id="suggName" placeholder="Nome do influencer" maxlength="200"><input id="suggLink" placeholder="@ ou link (opcional)" maxlength="200">' : ''}
+      <textarea id="suggMsg" rows="4" maxlength="1000" placeholder="${type === 'influencer' ? 'Por que vale a pena incluir? (opcional)' : 'O que achou do Bolha BR?'}"></textarea>
+      <div class="nact"><button class="btn" id="suggSend">Enviar</button><button class="btn ghost" id="suggClose">Fechar</button></div>
+    </div>`;
+      sheetEl.querySelectorAll<HTMLButtonElement>('[data-seg]').forEach((b) => {
+        b.onclick = () => {
+          type = b.dataset.seg as 'influencer' | 'feedback';
+          render();
+        };
+      });
+      (sheetEl.querySelector('#suggClose') as HTMLButtonElement).onclick = () => modalEl.classList.add('off');
+      (sheetEl.querySelector('#suggSend') as HTMLButtonElement).onclick = async () => {
+        const name = (sheetEl.querySelector('#suggName') as HTMLInputElement | null)?.value.trim() ?? '';
+        const link = (sheetEl.querySelector('#suggLink') as HTMLInputElement | null)?.value.trim() ?? '';
+        const message = (sheetEl.querySelector('#suggMsg') as HTMLTextAreaElement).value.trim();
+        if (type === 'influencer' && !name) {
+          toast('Escreve o nome do influencer');
+          return;
+        }
+        if (type === 'feedback' && !message) {
+          toast('Escreve seu feedback');
+          return;
+        }
+        try {
+          const res = await fetch('/api/suggestions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, name: name || null, link: link || null, message }),
+          });
+          if (!res.ok) throw new Error('failed');
+          toast('Obrigado! Recebemos sua mensagem.');
+          modalEl.classList.add('off');
+        } catch {
+          toast('Não deu pra enviar, tenta de novo');
+        }
+      };
+    };
+    render();
+    modalEl.classList.remove('off');
+  }
   function shareNews(n: NewsItem) {
     const N = NI[n.ni];
     openShare(N.c, N.n + ' › ' + N.s[n.si][0] + ' · ' + n.ty, fill(n, n.title), fill(n, n.body), fill(n, n.title) + ' — ' + fill(n, n.body) + ' (via Bolha BR)');
@@ -1089,6 +1141,7 @@ export function mountBolha(
     renderFeed();
   };
   bellBtn.onclick = onBellClick;
+  feedbackBtn.onclick = openFeedbackForm;
   alertsEl.addEventListener('click', onAlertsClick);
   document.addEventListener('pointerdown', onDocPointerDown);
   modalEl.addEventListener('click', onModalClick);

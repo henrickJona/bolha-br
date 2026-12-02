@@ -95,6 +95,13 @@ button:focus-visible { outline: 2px solid #2fd27a; outline-offset: 2px; }
 .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: grid; place-items: center; z-index: 9; transition: .2s; padding: 16px; }
 .modal.off { opacity: 0; pointer-events: none; }
 .sheet { background: #12161c; border: 1px solid var(--line); border-radius: 24px; padding: 18px; width: min(360px, 100%); text-align: center; }
+.sugg { text-align: left; }
+.sugg h3 { margin: 0 0 12px; font-size: 16px; }
+.segctl { display: flex; gap: 6px; margin-bottom: 12px; }
+.seg { flex: 1; height: 36px; border-radius: 18px; border: 1px solid var(--line); background: none; color: var(--mut); font: 600 12px var(--font-sora), sans-serif; cursor: pointer; }
+.seg.on { background: rgba(255, 255, 255, .1); color: var(--ink); }
+.sugg input, .sugg textarea { display: block; width: 100%; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font: 13px var(--font-sora), sans-serif; padding: 10px 12px; margin-bottom: 8px; resize: vertical; }
+.sugg input::placeholder, .sugg textarea::placeholder { color: var(--mut); }
 .story { aspect-ratio: 9 / 14; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: #05070a; margin-bottom: 14px; }
 .story small { font-weight: 700; opacity: .75; } .story h2 { margin: 0; font-size: 24px; line-height: 1.15; } .story p { margin: 8px 0 0; font-size: 14px; }
 .story footer { font-weight: 800; font-size: 14px; }

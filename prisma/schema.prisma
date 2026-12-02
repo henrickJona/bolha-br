@@ -152,3 +152,16 @@ model PollVote {
   @@unique([pollId, voterId])
   @@map("poll_votes")
 }
+
+/// Visitor-submitted suggestions and feedback. No moderation queue or
+/// admin UI yet — reviewed manually via `pnpm db:studio`, same as polls.
+model Suggestion {
+  id        String   @id @default(cuid())
+  type      String // "influencer" | "feedback"
+  name      String? // influencer name, when type = "influencer"
+  link      String? // social link/handle, when type = "influencer"
+  message   String
+  createdAt DateTime @default(now())
+
+  @@map("suggestions")
+}
