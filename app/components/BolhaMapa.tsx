@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { mountBolha } from './bolha/mount';
-import type { RealInfluencerInput, RealNewsInput } from './bolha/data';
+import type { RealInfluencerInput, RealNewsInput, RealPollInput } from './bolha/data';
 
 /* Static shell of the prototype (prototype/index.html): all dynamic content
    is injected by mountBolha() directly into the DOM, outside React, to keep
@@ -10,12 +10,14 @@ import type { RealInfluencerInput, RealNewsInput } from './bolha/data';
 export default function BolhaMapa({
   realInfluencers,
   realNews = [],
+  realPolls = [],
 }: {
   realInfluencers: RealInfluencerInput[];
   realNews?: RealNewsInput[];
+  realPolls?: RealPollInput[];
 }) {
   useEffect(() => {
-    const cleanup = mountBolha(realInfluencers, realNews);
+    const cleanup = mountBolha(realInfluencers, realNews, realPolls);
     return cleanup;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

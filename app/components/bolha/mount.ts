@@ -1,17 +1,19 @@
 /* Imperative logic for the bubble map: scene, camera, canvas, panels and events.
    Ported 1:1 from the prototype in prototype/index.html, wrapped in a mount
    function that returns a cleanup (for React's useEffect). */
-import { NI, NEWS as ALL_NEWS, TYC, PC, H, fmt, esc, ago, wpos, spiral, inf, infsCount, realInfluencersInCell, setRealInfluencers, resolveRealNews, reachScale, BUBBLE_FILL, type Influencer, type NewsItem, type RealInfluencerInput, type RealNewsInput } from './data';
+import { NI, NEWS as ALL_NEWS, TYC, PC, H, fmt, esc, ago, wpos, spiral, inf, infsCount, realInfluencersInCell, allRealInfluencers, setRealInfluencers, resolveRealNews, resolveRealPolls, reachScale, BUBBLE_FILL, type Influencer, type NewsItem, type RealInfluencerInput, type RealNewsInput, type RealPollInput, type ResolvedPoll } from './data';
 import { ST, PREV, NOW, pub, isF, pk, keyLabel, followsNews, save } from './state';
 
 type Scene = { t: 'root' } | { t: 'niche'; ni: number } | { t: 'sub'; ni: number; si: number };
 interface MapItem { i: number; x: number; y: number; label: string; sub: string; c: string; tint: number }
 interface Anim { s: { x: number; y: number; z: number }; x: number; y: number; z: number; t0: number; dur: number; done: (() => void) | null; fa: number | null; fb: number | null }
-interface RisingItem { c: Influencer; g: number; mv?: number | 'nw' }
-interface Bet { id: string; ni: number; si: number; who: number[]; q: () => string; o: () => string[]; base: number[]; n: number; end: string }
 interface AlertItem { t: number; k?: number; txt: string; m: number; bet?: 1 }
 
-export function mountBolha(realInfluencers: RealInfluencerInput[] = [], realNews: RealNewsInput[] = []): () => void {
+export function mountBolha(
+  realInfluencers: RealInfluencerInput[] = [],
+  realNews: RealNewsInput[] = [],
+  realPolls: RealPollInput[] = []
+): () => void {
   let stopped = false;
   setRealInfluencers(realInfluencers);
   /* Sample news are fictional; never let them attribute invented facts
@@ -21,6 +23,10 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = [], realNews
     ...ALL_NEWS.filter((n) => !n.who.some((i) => inf(n.ni, n.si, i).isReal)),
     ...resolveRealNews(realNews),
   ];
+  /* Real polls ("Palpites"), curated manually in the database — see
+     CLAUDE.md. Vote counts are mutated in place as POST responses to
+     /api/polls/[id]/vote come back, so the UI updates without a refetch. */
+  const POLLS: ResolvedPoll[] = resolveRealPolls(realPolls);
 
   const cv = document.getElementById('cv') as HTMLCanvasElement;
   const ctx = cv.getContext('2d') as CanvasRenderingContext2D;
@@ -487,6 +493,22 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = [], realNews
   function weekly(): [number, number] {
     const all: [number, number][] = [];
     NI.forEach((N, ni) => N.s.forEach((_, si) => all.push([ni, si])));
+
+    /* Prefer whichever bolha has the most actual activity in the last 7
+       days (real news collected by scripts/collect-news.ts), so "Bolha da
+       semana" reflects something that's actually happening right now. */
+    const counts = new Map<string, number>();
+    for (const n of NEWS) {
+      if (n.m > 10080) continue;
+      const key = n.ni + '.' + n.si;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const busiest = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (busiest && busiest[1] > 0) {
+      const [ni, si] = busiest[0].split('.').map(Number);
+      return [ni, si];
+    }
+
     const st = Math.floor(NOW / 6048e5) % all.length;
     for (let k = 0; k < all.length; k++) {
       const [ni, si] = all[(st + k) % all.length];
@@ -518,64 +540,48 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = [], realNews
     h += `<div class="sec"><h4>Leve para outros aparelhos</h4><p>Por enquanto tudo fica salvo neste navegador. Com uma conta, você recebe avisos no celular e não perde nada ao trocar de aparelho.</p><button class="btn" disabled>Entrar com Google · no site real</button></div>`;
     return ['Seguindo, novidades e descobertas', h];
   }
-  let RIS: { top: RisingItem[]; small: RisingItem[] } | null = null;
-  function rising() {
-    if (RIS) return RIS;
-    const all: RisingItem[] = [], small: RisingItem[] = [];
-    NI.forEach((N, ni) =>
-      N.s.forEach((S, si) => {
-        for (let i = 1; i < 25; i++) {
-          const c = inf(ni, si, i);
-          if (c.isReal) continue; // fictional growth % must never land on a real person
-          all.push({ c, g: Math.round(6 + H(ni * 31 + si, i, 77) ** 2 * 140) });
-        }
-        for (let k = 0; k < 3; k++) {
-          const i = 90 + Math.floor(H(ni, si, k + 300) * 160);
-          const c = inf(ni, si, i);
-          if (c.isReal) continue;
-          small.push({ c, g: Math.round(40 + H(ni * 31 + si, i, 78) * 180) });
-        }
-      })
-    );
-    all.sort((a, b) => b.g - a.g);
-    small.sort((a, b) => b.g - a.g);
-    const top = all.slice(0, 10).map((x) => {
-      const d = Math.floor(H(x.c.ni, x.c.i, 91) * 9) - 3;
-      return { ...x, mv: H(x.c.si, x.c.i, 92) < 0.2 ? ('nw' as const) : d };
-    });
-    RIS = { top, small: small.slice(0, 5) };
-    return RIS;
-  }
-  const row = (x: RisingItem, k: number, mv: number | 'nw' | undefined) =>
-    `<button class="row" data-inf="${x.c.ni}.${x.c.si}.${x.c.i}"><span class="rk">${k + 1}</span><span class="mv ${mv === 'nw' ? 'nw' : typeof mv === 'number' && mv > 0 ? 'up' : typeof mv === 'number' && mv < 0 ? 'dn' : ''}">${mv === 'nw' ? 'novo' : typeof mv === 'number' && mv > 0 ? '▲' + mv : typeof mv === 'number' && mv < 0 ? '▼' + -mv : '='}</span><i class="av2" style="background:${x.c.N.c}">${esc(x.c.ini)}</i><span><b>${esc(x.c.name)}</b><small>${esc(x.c.N.n)} › ${esc(x.c.S[0])} · ${fmt(x.c.total)}</small></span><span class="g">+${x.g}%</span></button>`;
+  const row = (c: Influencer, k: number) =>
+    `<button class="row" data-inf="${c.ni}.${c.si}.${c.i}"><span class="rk">${k + 1}</span><i class="av2" style="background:${c.N.c}">${esc(c.ini)}</i><span><b>${esc(c.name)}</b><small>${esc(c.N.n)} › ${esc(c.S[0])} · ${c.tier}</small></span><span class="g">${fmt(c.total)}</span></button>`;
   function tabUp(): [string, string] {
-    const r = rising();
+    const all = allRealInfluencers().sort((a, b) => b.total - a.total);
+    const top10 = all.slice(0, 10);
+    /* A deterministic daily sample (not random growth %, which we have no
+       real data for) of smaller real accounts worth discovering. */
+    const day = Math.floor(NOW / 86400000);
+    const smaller = all.filter((c) => c.tier === 'Micro' || c.tier === 'Médio');
+    const discover = smaller
+      .map((c, idx) => ({ c, r: H(day, idx, 51) }))
+      .sort((a, b) => b.r - a.r)
+      .slice(0, 5)
+      .map((x) => x.c);
     return [
-      'Quem mais cresceu nos últimos 7 dias',
-      `<div class="sec"><h4>Top 10 da semana</h4>${r.top.map((x, k) => row(x, k, x.mv)).join('')}</div>
-  <div class="sec"><h4>Descobri antes</h4><p>Perfis pequenos crescendo rápido. Quem chega cedo vê primeiro.</p>${r.small.map((x, k) => row(x, k, 'nw')).join('')}</div><p class="fnote">Ranking de exemplo. Atualiza toda segunda.</p>`,
+      'Os maiores agora, e perfis menores que vale conhecer',
+      `<div class="sec"><h4>Top 10 agora</h4>${top10.map((c, k) => row(c, k)).join('')}</div>
+  <div class="sec"><h4>Descubra</h4><p>Perfis reais fora do topo — muda todo dia.</p>${discover.map((c, k) => row(c, k)).join('')}</div>`,
     ];
   }
-  /* Fictional polls; filtered below so a made-up scenario never lands on a real person. */
-  const BETS: Bet[] = ([
-    { id: 'b1', ni: 2, si: 0, who: [0, 1], q: () => 'Quem sai do paredão hoje?', o: () => [inf(2, 0, 0).name, inf(2, 0, 1).name], base: [54, 46], n: 18400, end: 'fecha em 3 h' },
-    { id: 'b2', ni: 4, si: 3, who: [], q: () => 'O time brasileiro chega à final do Major de CS?', o: () => ['Sim', 'Não'], base: [61, 39], n: 9300, end: 'fecha amanhã' },
-    { id: 'b3', ni: 1, si: 0, who: [0], q: () => `A música de ${inf(1, 0, 0).name} chega ao top 1 nesta semana?`, o: () => ['Sim', 'Não'], base: [38, 62], n: 5100, end: 'fecha domingo' },
-  ] as Bet[]).filter((b) => !b.who.some((i) => inf(b.ni, b.si, i).isReal));
   function tabBet(): [string, string] {
-    const pts = Object.keys(ST.palp).length * 10;
-    const lb = ([['Malu P.', 340], ['Caio R.', 290], ['Thay S.', 250], ['Igor L.', 180], ['Bia N.', 120], ['Você', pts]] as [string, number][]).sort((a, b) => b[1] - a[1]);
-    const html =
-      BETS.map((b) => {
-        const me = ST.palp[b.id];
-        const o = b.o();
-        const pc = b.base.map((p, k) => (me == null ? p : Math.round(((p * b.n) / 100 + (me === k ? 1 : 0)) / (b.n + 1) * 100)));
-        return `<div class="bet"><div class="nt"><span class="ty" style="background:${NI[b.ni].c}">${esc(NI[b.ni].n)}</span><span>${esc(NI[b.ni].s[b.si][0])} · ${b.end}</span></div><h4>${esc(b.q())}</h4>
-    ${o.map((t, k) => `<button class="opt${me === k ? ' me' : ''}" data-bet="${b.id}" data-o="${k}">${me != null ? `<i class="fillb" style="width:${pc[k]}%"></i>` : ''}<span>${me === k ? '✓ ' : ''}${esc(t)}</span><span>${me != null ? pc[k] + '%' : ''}</span></button>`).join('')}
-    <small style="color:var(--mut);font-size:12px">${(b.n + (me != null ? 1 : 0)).toLocaleString('pt-BR')} palpites${me != null ? ' · resultado chega nos seus avisos' : ''}</small></div>`;
-      }).join('') +
-      `<div class="sec"><h4>Ranking de palpiteiros</h4>${lb.map((x, k) => `<div class="lb${x[0] === 'Você' ? ' me' : ''}"><span>${k + 1}º</span><span>${esc(x[0])}</span><span>${x[1]} pts</span></div>`).join('')}<p class="fnote" style="padding:8px 0 0">No protótipo cada palpite vale 10 pontos. No site real, os pontos vêm dos acertos.</p></div>`;
-    return ['Acerte e suba no ranking', html];
+    if (!POLLS.length) {
+      return ['Palpite em situações reais', '<p class="fnote" style="padding:14px 10px">Nenhuma enquete aberta agora. Novas aparecem quando tiver uma situação real pra palpitar.</p>'];
+    }
+    const html = POLLS.map((p) => {
+      const mine = ST.palp[p.id];
+      const total = p.options.reduce((a, o) => a + o.votes, 0);
+      return `<div class="bet"><div class="nt"><span class="ty" style="background:${NI[p.ni].c}">${esc(NI[p.ni].n)}</span><span>${esc(NI[p.ni].s[p.si][0])}</span></div><h4>${esc(p.question)}</h4>
+    ${p.options.map((o) => {
+      const pc = total ? Math.round((o.votes / total) * 100) : 0;
+      const isMine = mine === o.id;
+      return `<button class="opt${isMine ? ' me' : ''}" data-bet="${p.id}" data-o="${o.id}">${mine != null ? `<i class="fillb" style="width:${pc}%"></i>` : ''}<span>${isMine ? '✓ ' : ''}${esc(o.label)}</span><span>${mine != null ? pc + '%' : ''}</span></button>`;
+    }).join('')}
+    <small style="color:var(--mut);font-size:12px">${total.toLocaleString('pt-BR')} palpite${total === 1 ? '' : 's'}</small></div>`;
+    }).join('');
+
+    const voted = POLLS.filter((p) => ST.palp[p.id] != null);
+    const winning = voted.filter((p) => p.options.reduce((a, b) => (b.votes > a.votes ? b : a), p.options[0]).id === ST.palp[p.id]);
+    const stats = voted.length
+      ? `<div class="sec"><h4>Seus palpites</h4><p>Você já palpitou em <b>${voted.length}</b> enquete${voted.length === 1 ? '' : 's'}. Em <b>${winning.length}</b> ${winning.length === 1 ? 'delas sua escolha está' : 'delas suas escolhas estão'} entre as mais votadas até agora.</p></div>`
+      : '';
+    return ['Palpite em situações reais', html + stats];
   }
   function renderFeed() {
     const T: Record<string, [string, () => [string, string]]> = {
@@ -624,7 +630,7 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = [], realNews
     }, 1, 0);
   }
   const openNews = (n: NewsItem) => openInf(n.ni, n.si, n.who[0]);
-  function onFlistClick(e: MouseEvent) {
+  async function onFlistClick(e: MouseEvent) {
     const t = e.target as HTMLElement;
     let b: HTMLElement | null;
     if ((b = t.closest('[data-sn]'))) {
@@ -659,13 +665,28 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = [], realNews
       return;
     }
     if ((b = t.closest('[data-bet]'))) {
-      const id = b.dataset.bet!;
-      if (ST.palp[id] == null) {
-        ST.palp[id] = Number(b.dataset.o);
+      const pollId = b.dataset.bet!;
+      const optionId = b.dataset.o!;
+      if (ST.palp[pollId] == null) {
+        ST.palp[pollId] = optionId;
         save();
-        toast('Palpite registrado · +10 pontos');
         renderFeed();
         renderBell();
+        try {
+          const res = await fetch(`/api/polls/${pollId}/vote`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ optionId, voterId: ST.voterId }),
+          });
+          if (!res.ok) throw new Error('vote failed');
+          const { counts } = (await res.json()) as { counts: Record<string, number> };
+          const poll = POLLS.find((p) => p.id === pollId);
+          if (poll) for (const o of poll.options) o.votes = counts[o.id] ?? o.votes;
+          toast('Palpite registrado');
+          renderFeed();
+        } catch {
+          toast('Não deu pra registrar seu palpite, tenta de novo');
+        }
       }
     }
   }
@@ -679,8 +700,8 @@ export function mountBolha(realInfluencers: RealInfluencerInput[] = [], realNews
       txt: (n.ty === 'Ao vivo' ? 'Começou agora: ' : 'Novo em ' + NI[n.ni].s[n.si][0] + ': ') + fill(n, n.title),
       m: n.m,
     }));
-    BETS.forEach((b) => {
-      if (ST.palp[b.id] != null) L.push({ t: NOW - 60000, bet: 1, txt: 'Palpite registrado: ' + b.q() + ' Resultado ' + b.end.replace('fecha', 'sai'), m: 1 });
+    POLLS.forEach((p) => {
+      if (ST.palp[p.id] != null) L.push({ t: NOW - 60000, bet: 1, txt: 'Palpite registrado: ' + p.question, m: 1 });
     });
     return L.sort((a, b) => b.t - a.t);
   }

@@ -5,8 +5,9 @@ interface StateShape {
   f: string[];
   seen: Record<string, number>;
   visited: string[];
-  palp: Record<string, number>;
+  palp: Record<string, string>;
   alertsSeen: number;
+  voterId: string;
 }
 
 function loadState(): StateShape {
@@ -23,12 +24,16 @@ function loadState(): StateShape {
     visited: parsed.visited ?? [],
     palp: parsed.palp ?? {},
     alertsSeen: parsed.alertsSeen ?? 0,
+    /* Anonymous id, just to stop one browser from voting twice on the same
+       poll (no login yet) — never sent anywhere except the vote endpoint. */
+    voterId: parsed.voterId ?? crypto.randomUUID(),
   };
 }
 
 export const ST = loadState();
 export const NOW = Date.now();
 export const PREV: Record<string, number> = { ...ST.seen };
+save(); // persist voterId immediately if this was just generated
 
 export function save() {
   try {

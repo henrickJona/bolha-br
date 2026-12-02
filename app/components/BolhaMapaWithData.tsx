@@ -1,6 +1,6 @@
 import BolhaMapa from "./BolhaMapa";
 import { getDb } from "../lib/db";
-import type { RealInfluencerInput, RealNewsInput } from "./bolha/data";
+import type { RealInfluencerInput, RealNewsInput, RealPollInput } from "./bolha/data";
 
 export default async function BolhaMapaWithData() {
   const db = getDb();
@@ -60,5 +60,28 @@ export default async function BolhaMapaWithData() {
     influencerHandles: row.influencers.map((i) => i.influencer.handle),
   }));
 
-  return <BolhaMapa realInfluencers={realInfluencers} realNews={realNews} />;
+  const pollRows = await db.poll.findMany({
+    where: { closesAt: { gt: new Date() } },
+    select: {
+      id: true,
+      question: true,
+      closesAt: true,
+      subNiche: { select: { slug: true, niche: { select: { slug: true } } } },
+      options: {
+        select: { id: true, label: true, _count: { select: { votes: true } } },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const realPolls: RealPollInput[] = pollRows.map((row) => ({
+    id: row.id,
+    nicheSlug: row.subNiche.niche.slug,
+    subNicheSlug: row.subNiche.slug,
+    question: row.question,
+    closesAt: row.closesAt.toISOString(),
+    options: row.options.map((o) => ({ id: o.id, label: o.label, votes: o._count.votes })),
+  }));
+
+  return <BolhaMapa realInfluencers={realInfluencers} realNews={realNews} realPolls={realPolls} />;
 }

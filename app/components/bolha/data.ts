@@ -250,6 +250,15 @@ export function setRealInfluencers(list: RealInfluencerInput[]) {
   infs.clear();
 }
 
+/* Every real influencer across every sub-niche, flattened. Used for
+   rankings that span the whole catalog (e.g. "Em alta" > Top 10 agora)
+   instead of a single bolha. */
+export function allRealInfluencers(): Influencer[] {
+  const list: Influencer[] = [];
+  NI.forEach((N, ni) => N.s.forEach((_, si) => list.push(...realInfluencersInCell(ni, si))));
+  return list;
+}
+
 /* The real influencers for a given sub-niche, already sorted by reach
    (biggest first). Used to render only real people on the map, instead of
    scanning the endless procedurally generated grid. */
@@ -288,6 +297,38 @@ export function resolveRealNews(list: RealNewsInput[]): NewsItem[] {
       .filter((i) => i >= 0);
     if (!who.length) continue;
     result.push({ ni, si, ty: item.type, m: item.minutesAgo, title: item.title, body: item.body, src: item.sources, who });
+  }
+  return result;
+}
+
+/* Real polls ("Palpites"), curated manually in the database (see
+   CLAUDE.md) — resolved to ni/si the same way real news is. */
+export interface RealPollInput {
+  id: string;
+  nicheSlug: string;
+  subNicheSlug: string;
+  question: string;
+  closesAt: string;
+  options: { id: string; label: string; votes: number }[];
+}
+
+export interface ResolvedPoll {
+  id: string;
+  ni: number;
+  si: number;
+  question: string;
+  closesAt: string;
+  options: { id: string; label: string; votes: number }[];
+}
+
+export function resolveRealPolls(list: RealPollInput[]): ResolvedPoll[] {
+  const result: ResolvedPoll[] = [];
+  for (const item of list) {
+    const ni = NI.findIndex((N) => slugify(N.n) === item.nicheSlug);
+    if (ni < 0) continue;
+    const si = NI[ni].s.findIndex((S) => slugify(S[0]) === item.subNicheSlug);
+    if (si < 0) continue;
+    result.push({ id: item.id, ni, si, question: item.question, closesAt: item.closesAt, options: item.options });
   }
   return result;
 }

@@ -22,7 +22,49 @@ O protótipo funcional está em `prototype/index.html` (um único arquivo HTML c
 - Ficha: @, cidade, "por que ficou famoso", alcance por rede, engajamento, "Nas notícias", vizinhos na bolha.
 - Estado salvo em localStorage (sem login).
 
-Todos os dados do protótipo são fictícios (nomes gerados). Nunca atribuir notícias inventadas a veículos reais.
+Todos os dados do **protótipo** (`prototype/index.html`) são fictícios (nomes gerados) — ele é só a referência de comportamento/visual, nunca foi atualizado pra usar dado real, e está congelado assim de propósito. Nunca atribuir notícias inventadas a veículos reais.
+
+## Status real vs. fictício no app (`app/`, Next.js)
+
+Diferente do protótipo, o app em produção já mistura dado real onde dá — e
+onde não dá, prefere deixar vazio/honesto a inventar. Por aba do painel
+(`app/components/bolha/mount.ts`):
+
+- **Rolando**: real (coletor `collect-news.ts`) + fictício só nas bolhas sem
+  influencer real ainda (o fictício nunca é atribuído a uma pessoa real —
+  ver filtro em `mountBolha`).
+- **Para você**: "Hoje nas suas bolhas" e "Seu passaporte" já eram 100%
+  reais (vêm do estado de navegação do próprio usuário). "Bolha da semana"
+  agora escolhe pela bolha com mais notícia real nos últimos 7 dias
+  (`weekly()`), não mais por rotação arbitrária.
+- **Em alta**: 100% real. Virou "Top 10 agora" (maior alcance atual,
+  `allRealInfluencers()` em `data.ts`) + "Descubra" (amostra diária
+  determinística de influencers reais Micro/Médio). **Decisão tomada, não
+  esquecida**: não existe ranking de "quem mais cresceu" porque não há
+  histórico de alcance — só dá pra remedir quem veio do coletor do YouTube
+  (`youtubeChannelId` preenchido), e mesmo assim precisaria de pelo menos
+  uma semana de snapshots que ainda não existem. Se um dia quiser isso de
+  volta: criar uma tabela de snapshot diário (`InfluencerSnapshot`) via
+  `channels.list` da YouTube Data API (barato, ~1 unidade/50 canais) e um
+  cron — não via `search.list` (caro, é o que já aperta a cota hoje).
+- **Palpites**: 100% real desde que existe pelo menos uma enquete aberta
+  (`Poll`/`PollOption`/`PollVote` no schema). Sem enquete aberta, mostra uma
+  mensagem honesta em vez de conteúdo fictício. O ranking de palpiteiros com
+  nomes inventados (Malu P., Caio R...) saiu — virou uma estatística real e
+  anônima sobre os palpites do próprio usuário (sem login ainda não dá pra
+  ter ranking com nome de verdade entre usuários, isso é Etapa 3).
+
+### Como criar uma enquete real
+
+Curadoria manual, olhando pra notícia real que já apareceu em "Rolando"
+(ex: alguém favorito pra sair do BBB, resultado de campeonato). Via
+`pnpm db:studio`: criar um `Poll` (campos `subNicheId`, `question`,
+`closesAt`) e pelo menos 2 `PollOption` (campo `label`; `influencerId` é
+opcional, só se a opção for literalmente "é essa pessoa"). Não existe
+script pra isso de propósito — é uso esporádico, não precisa de automação.
+O voto é anônimo (um `voterId` aleatório salvo no localStorage do usuário,
+só pra impedir voto duplicado do mesmo navegador — rota
+`app/api/polls/[id]/vote/route.ts`, primeira API route do projeto).
 
 ## Preferências de design do usuário
 
